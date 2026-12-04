@@ -273,7 +273,7 @@ const server = http.createServer(async (req, res) => {
     const headers = {
       "Content-Type": type,
       ETag: etag,
-      "Cache-Control": ext === ".html" ? "no-cache" : /\/assets\//.test(filePath) ? "public, max-age=31536000, immutable" : "public, max-age=86400",
+      "Cache-Control": /\/assets\//.test(filePath) ? "public, max-age=31536000, immutable" : "no-cache",
       Vary: "Accept-Encoding",
     };
     if (req.headers["if-none-match"] === etag) {

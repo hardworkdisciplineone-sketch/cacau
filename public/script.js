@@ -52,8 +52,14 @@
   });
 
   /* vídeos dos cards: só tocam quando estão na tela */
-  var vids=$$('.reel video');
-  if(hasIO){var vio=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(!v.getAttribute('src'))return;if(e.isIntersecting){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.3});vids.forEach(function(v){vio.observe(v)})}
+  $$('.loop').forEach(function(car){
+    var vs=$$('.reel video',car).filter(function(v){return v.getAttribute('src')});
+    if(!vs.length)return;
+    function playAll(){vs.forEach(function(v){v.muted=true;if(v.preload!=='auto')v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})})}
+    function pauseAll(){vs.forEach(function(v){v.pause()})}
+    if(hasIO)new IntersectionObserver(function(es){es[0].isIntersecting?playAll():pauseAll()},{threshold:.1}).observe(car);
+    else playAll();
+  });
 
   /* VSL: quando o vídeo tiver src, a capa vira botão de play */
   var box=d.getElementById('vslbox'),vsl=d.getElementById('vsl');
