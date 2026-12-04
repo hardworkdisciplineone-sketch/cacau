@@ -408,3 +408,6 @@ main,footer{overflow-x:clip}
 @media(min-width:700px){.reel.land{width:380px}}
 .reel.land video,.reel.land img{aspect-ratio:16/9}
 .loop .track{align-items:flex-end}
+
+/* toque confortável no celular: links de e-mail */
+footer a[href^=mailto],details p a[href^=mailto]{display:inline-block;padding:10px 0}

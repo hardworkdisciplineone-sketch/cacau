@@ -2,6 +2,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const zlib = require("zlib");
 const QRCode = require("qrcode");
 
 const ROOT = path.join(__dirname, "public");
@@ -9,6 +10,8 @@ const PORT = Number(process.env.PORT || 8080);
 const OFFER_ID = process.env.CAKTO_OFFER_ID || "9kug2nw";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
+const COMPRESSIBLE = new Set([".html", ".css", ".js", ".svg", ".txt"]);
+const zipCache = new Map();
 let tokenCache = { value: "", exp: 0 };
 
 const MIME = {
@@ -266,11 +269,35 @@ const server = http.createServer(async (req, res) => {
     const ext = path.extname(filePath).toLowerCase();
     const type = MIME[ext] || "application/octet-stream";
     const stat = fs.statSync(filePath);
-    res.writeHead(200, {
+    const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+    const headers = {
       "Content-Type": type,
-      "Content-Length": stat.size,
-      "Cache-Control": ext === ".html" ? "no-cache" : "public, max-age=3600",
-    });
+      ETag: etag,
+      "Cache-Control": ext === ".html" ? "no-cache" : /\/assets\//.test(filePath) ? "public, max-age=31536000, immutable" : "public, max-age=86400",
+      Vary: "Accept-Encoding",
+    };
+    if (req.headers["if-none-match"] === etag) {
+      res.writeHead(304, headers);
+      return res.end();
+    }
+    const accept = String(req.headers["accept-encoding"] || "");
+    if (COMPRESSIBLE.has(ext) && stat.size > 1024) {
+      const enc = /\bbr\b/.test(accept) ? "br" : /\bgzip\b/.test(accept) ? "gzip" : "";
+      if (enc) {
+        const key = enc + ":" + filePath + ":" + etag;
+        let buf = zipCache.get(key);
+        if (!buf) {
+          const raw = fs.readFileSync(filePath);
+          buf = enc === "br"
+            ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } })
+            : zlib.gzipSync(raw, { level: 9 });
+          zipCache.set(key, buf);
+        }
+        res.writeHead(200, { ...headers, "Content-Encoding": enc, "Content-Length": buf.length });
+        return res.end(req.method === "HEAD" ? undefined : buf);
+      }
+    }
+    res.writeHead(200, { ...headers, "Content-Length": stat.size });
     if (req.method === "HEAD") return res.end();
     fs.createReadStream(filePath).pipe(res);
   } catch (err) {
