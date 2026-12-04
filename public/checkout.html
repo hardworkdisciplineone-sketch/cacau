@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finalizar compra · Fábrica de Vídeos IA</title>
+<meta name="description" content="Pague no Pix e receba o acesso à Fábrica de Vídeos IA no seu e-mail.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F4EE">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>
+.ck{width:min(100% - 32px,460px);margin:0 auto;padding:22px 0 56px}
+.ck-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.ck-voltar{font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--ink)}
+.resumo{position:relative;background:#fff;border:2.5px solid var(--ink);border-radius:18px 14px 18px 15px;box-shadow:5px 5px 0 var(--ink);padding:18px 16px 16px;margin-top:8px}
+.resumo .tape{position:absolute;top:-12px;left:50%;width:86px;height:22px;margin-left:-43px;background:var(--tape);border:1px solid rgba(19,19,19,.15);transform:rotate(-2deg)}
+.resumo h1{font-family:var(--disp);font-size:28px;letter-spacing:-.03em;line-height:1.05;margin:4px 0 2px}
+.resumo .sub{color:var(--ink2);font-weight:600;font-size:14px}
+.preco{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+.preco strong{font-family:var(--disp);font-size:40px;letter-spacing:-.04em;line-height:1}
+.preco span{font-weight:700;color:var(--mut);font-size:14px}
+.falta{margin:22px 0 10px}
+.falta .note{font-size:26px}
+.caixa{background:#fffdf8;border:2px solid var(--ink);border-radius:18px;padding:16px 14px 18px;box-shadow:4px 4px 0 rgba(19,19,19,.9)}
+label.rot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:800;font-size:14px;margin:12px 0 6px}
+label.rot span{font-weight:600;color:var(--mut);font-size:12px}
+.campo{width:100%;border:2px solid var(--ink);border-radius:12px;padding:13px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.campo:focus{outline:3px solid var(--mark);outline-offset:1px}
+.erro{display:none;color:#b42318;font-size:13px;font-weight:700;margin-top:4px}
+.erro.on{display:block}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 4px;font-weight:800}
+.total b{font-family:var(--disp);font-size:26px}
+.gera{margin-top:14px;border:2.5px solid var(--ink);cursor:pointer}
+.gera[disabled]{opacity:.65;cursor:wait}
+.ou{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--mut);font-weight:800;font-size:13px}
+.ou::before,.ou::after{content:"";height:1px;background:var(--line);flex:1}
+.outra{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:58px;padding:12px 16px;border:2.5px solid var(--ink);border-radius:16px 13px 16px 14px;background:#fff;color:var(--ink);text-decoration:none;font-weight:800;font-size:17px;box-shadow:4px 4px 0 var(--ink)}
+.outra small{font-weight:600;font-size:12.5px;color:var(--ink2);text-align:center}
+.seguro{margin-top:18px;text-align:center;color:var(--ink2);font-size:13px;font-weight:600;line-height:1.45}
+.pixbox{display:none}
+.pixbox.on{display:block}
+.formbox.off{display:none}
+.qr{display:block;width:220px;height:220px;margin:14px auto;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:8px}
+.copia-row{display:flex;gap:8px;margin-top:8px}
+.copia-row .campo{font-size:13px}
+.copiar{flex:0 0 auto;border:2.5px solid var(--ink);background:var(--mark);border-radius:12px;font:inherit;font-weight:800;padding:0 14px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.timer{margin-top:10px;text-align:center;font-weight:700;color:var(--ink2);font-size:14px}
+.aviso{display:none;margin-top:12px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-weight:700}
+.aviso.on{display:block}
+.okbox{display:none;text-align:center}
+.okbox.on{display:block}
+.selo{display:inline-block;margin-top:8px;border:2.5px solid var(--ok);color:var(--ok);font-family:var(--disp);font-weight:800;padding:4px 12px;border-radius:10px;transform:rotate(-4deg)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap ck-top" style="width:min(100% - 32px,460px);margin:0 auto">
+  <a class="logo" href="/" aria-label="Fábrica de Vídeos IA"><img src="assets/logo.svg" alt="" width="34" height="34">Fábrica de Vídeos <b>IA</b></a>
+  <a class="ck-voltar" href="/">Voltar</a>
+</div></header>
+
+<main class="ck">
+  <section class="resumo">
+    <span class="tape" aria-hidden="true"></span>
+    <p class="note" style="--r:-2deg">falta pouco</p>
+    <h1>Fábrica de Vídeos IA</h1>
+    <p class="sub">Pagamento único · curso passo a passo + ferramenta grátis</p>
+    <div class="preco"><strong>R$ 37</strong><span>uma vez só</span></div>
+  </section>
+
+  <div id="formbox" class="formbox">
+    <p class="falta"><span class="note" style="--r:1deg">só 4 coisinhas</span></p>
+    <form id="form" class="caixa" novalidate>
+      <label class="rot" for="nome">Nome completo</label>
+      <input class="campo" id="nome" name="nome" type="text" autocomplete="name" placeholder="Seu nome e sobrenome">
+      <p class="erro" id="erro-nome"></p>
+
+      <label class="rot" for="email">E-mail <span>o acesso chega aqui</span></label>
+      <input class="campo" id="email" name="email" type="email" autocomplete="email" placeholder="voce@email.com">
+      <p class="erro" id="erro-email"></p>
+
+      <label class="rot" for="celular">WhatsApp</label>
+      <input class="campo" id="celular" name="celular" type="tel" autocomplete="tel" inputmode="tel" placeholder="(11) 98765-4321">
+      <p class="erro" id="erro-celular"></p>
+
+      <label class="rot" for="cpf">CPF <span>exigido no Pix</span></label>
+      <input class="campo" id="cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00">
+      <p class="erro" id="erro-cpf"></p>
+
+      <div class="total"><span>Total do pedido</span><b>R$ 37</b></div>
+      <p style="color:var(--mut);font-size:13px;font-weight:600">Pagamento único, sem mensalidade.</p>
+
+      <button class="btn gera" id="gerar" type="submit">Gerar Pix de R$ 37<small>aprovação na hora · acesso no seu e-mail</small></button>
+      <p class="aviso" id="aviso"></p>
+    </form>
+
+    <div class="ou">ou</div>
+    <a class="outra" id="cartao" href="https://pay.cakto.com.br/9kug2nw" target="_blank" rel="noopener">
+      Quero pagar de outra forma
+      <small>Abre o checkout seguro da Cakto em outra aba, com seus dados. Lá você escolhe cartão ou outra forma disponível.</small>
+    </a>
+  </div>
+
+  <section id="pixbox" class="pixbox caixa" style="margin-top:22px" aria-live="polite">
+    <p class="note" style="--r:-2deg">paga e já era</p>
+    <h2 style="font-size:32px;margin-top:4px">Seu Pix tá pronto</h2>
+    <p class="timer" id="valorpix" style="font-size:18px;color:var(--ink)"></p>
+    <p class="timer" id="timer"></p>
+    <img class="qr" id="qr" alt="QR Code do Pix">
+    <label class="rot" for="codigo">Pix copia e cola</label>
+    <div class="copia-row">
+      <input class="campo" id="codigo" readonly>
+      <button class="copiar" id="copiar" type="button">Copiar</button>
+    </div>
+    <p class="seguro">Abre o app do banco, escolhe Pix e cola o código. Assim que o pagamento cair, o acesso chega no seu e-mail.</p>
+  </section>
+
+  <section id="expirado" class="pixbox caixa" style="margin-top:22px">
+    <h2 style="font-size:32px">Esse Pix expirou</h2>
+    <p style="margin-top:8px;font-weight:600">Gera um novo em 1 clique. Seus dados continuam aqui.</p>
+    <button class="btn gera" id="novo" type="button">Gerar outro Pix</button>
+  </section>
+
+  <section id="pago" class="okbox caixa" style="margin-top:22px">
+    <span class="selo">pago</span>
+    <h2 style="font-size:32px;margin-top:12px">Pagamento aprovado</h2>
+    <p style="margin-top:8px;font-weight:600">Sua Fábrica de Vídeos IA já está garantida. O acesso chega no seu e-mail.</p>
+  </section>
+
+  <p class="seguro">Pagamento processado pela Cakto. Compra segura, com 7 dias de garantia.</p>
+</main>
+
+<script>
+const OFFER = "9kug2nw";
+const form = document.getElementById("form");
+const aviso = document.getElementById("aviso");
+const formbox = document.getElementById("formbox");
+const pixbox = document.getElementById("pixbox");
+const expirado = document.getElementById("expirado");
+const pago = document.getElementById("pago");
+const gerar = document.getElementById("gerar");
+let chave = "";
+let assinatura = "";
+let fingerprint = localStorage.getItem("fv_fp");
+if (!fingerprint) {
+  fingerprint = "fp_" + crypto.randomUUID();
+  localStorage.setItem("fv_fp", fingerprint);
+}
+let pollTimer = null;
+let tickTimer = null;
+let expiraEm = 0;
+
+function utm() {
+  const q = new URLSearchParams(location.search);
+  const out = {};
+  for (const k of ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","sck"]) {
+    const v = q.get(k);
+    if (v) out[k] = v;
+  }
+  return out;
+}
+
+function dados() {
+  return {
+    nome: document.getElementById("nome").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    celular: document.getElementById("celular").value.trim(),
+    cpf: document.getElementById("cpf").value.trim(),
+  };
+}
+
+function maskPhone(v) {
+  const d = v.replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 2) return d;
+  if (d.length <= 7) return `(${d.slice(0,2)}) ${d.slice(2)}`;
+  return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+}
+function maskCpf(v) {
+  const d = v.replace(/\D/g, "").slice(0, 11);
+  return d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+}
+document.getElementById("celular").addEventListener("input", (e) => { e.target.value = maskPhone(e.target.value); });
+document.getElementById("cpf").addEventListener("input", (e) => { e.target.value = maskCpf(e.target.value); });
+
+function cardLink() {
+  const d = dados();
+  const u = new URL("https://pay.cakto.com.br/" + OFFER);
+  const params = utm();
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  if (d.nome) u.searchParams.set("name", d.nome);
+  if (d.email) u.searchParams.set("email", d.email);
+  const phone = d.celular.replace(/\D/g, "");
+  if (phone) u.searchParams.set("phone", phone);
+  const cpf = d.cpf.replace(/\D/g, "");
+  if (cpf) { u.searchParams.set("cpf", cpf); u.searchParams.set("document", cpf); }
+  return u.toString();
+}
+function syncCard() { document.getElementById("cartao").href = cardLink(); }
+["nome","email","celular","cpf"].forEach((id) => document.getElementById(id).addEventListener("input", syncCard));
+syncCard();
+
+function showErro(erros) {
+  for (const k of ["nome","email","celular","cpf"]) {
+    const el = document.getElementById("erro-" + k);
+    el.textContent = erros[k] || "";
+    el.classList.toggle("on", Boolean(erros[k]));
+  }
+}
+function showAviso(msg) {
+  aviso.textContent = msg || "";
+  aviso.classList.toggle("on", Boolean(msg));
+}
+
+function setView(view) {
+  formbox.classList.toggle("off", view !== "form");
+  pixbox.classList.toggle("on", view === "pix");
+  expirado.classList.toggle("on", view === "expirado");
+  pago.classList.toggle("on", view === "pago");
+}
+
+function fmt(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(s / 60);
+  const r = String(s % 60).padStart(2, "0");
+  return m + ":" + r;
+}
+
+function startTimers(pedido) {
+  clearInterval(tickTimer);
+  clearInterval(pollTimer);
+  const timer = document.getElementById("timer");
+  tickTimer = setInterval(() => {
+    const left = expiraEm - Date.now();
+    if (left <= 0) {
+      clearInterval(tickTimer);
+      clearInterval(pollTimer);
+      setView("expirado");
+      return;
+    }
+    timer.textContent = "O código vale por " + fmt(left);
+  }, 1000);
+  timer.textContent = "O código vale por " + fmt(expiraEm - Date.now());
+  pollTimer = setInterval(async () => {
+    try {
+      const r = await fetch("/api/checkout/" + encodeURIComponent(pedido), { cache: "no-store" });
+      const j = await r.json();
+      if (j.status === "pago") {
+        clearInterval(pollTimer);
+        clearInterval(tickTimer);
+        setView("pago");
+      } else if (j.status === "falhou") {
+        clearInterval(pollTimer);
+        clearInterval(tickTimer);
+        setView("expirado");
+      }
+    } catch {}
+  }, 4000);
+}
+
+async function gerarPix() {
+  showAviso("");
+  showErro({});
+  const d = dados();
+  const sig = JSON.stringify(d);
+  if (sig !== assinatura) {
+    assinatura = sig;
+    chave = crypto.randomUUID();
+  }
+  gerar.disabled = true;
+  gerar.firstChild.textContent = "Gerando seu Pix...";
+  try {
+    const r = await fetch("/api/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...d, chave, fingerprint, utm: utm() }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 422 && j.erros) {
+      showErro(j.erros);
+      showAviso("Confere seus dados e tenta de novo.");
+      return;
+    }
+    if (!r.ok) {
+      showAviso(j.erro || "Não rolou gerar o Pix. Tenta de novo.");
+      return;
+    }
+    document.getElementById("qr").src = j.qrImage;
+    document.getElementById("codigo").value = j.qrCode;
+    const valor = Number(j.valor || 37);
+    const brl = valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const taxa = Math.round((valor - 37) * 100) / 100;
+    document.getElementById("valorpix").textContent = taxa > 0
+      ? "Valor: " + brl + " (inclui " + taxa.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + " de taxa do Pix)"
+      : "Valor: " + brl;
+    expiraEm = j.expiraEm;
+    setView("pix");
+    startTimers(j.pedido);
+    try { localStorage.setItem("fv_dados", JSON.stringify(d)); } catch {}
+  } catch {
+    showAviso("Sem conexão. Confere sua internet e tenta de novo.");
+  } finally {
+    gerar.disabled = false;
+    gerar.firstChild.textContent = "Gerar Pix de R$ 37";
+  }
+}
+
+form.addEventListener("submit", (e) => { e.preventDefault(); gerarPix(); });
+document.getElementById("novo").addEventListener("click", () => {
+  chave = crypto.randomUUID();
+  setView("form");
+  gerarPix();
+});
+document.getElementById("copiar").addEventListener("click", async () => {
+  const input = document.getElementById("codigo");
+  try { await navigator.clipboard.writeText(input.value); }
+  catch { input.select(); document.execCommand("copy"); }
+  const b = document.getElementById("copiar");
+  b.textContent = "Copiado";
+  setTimeout(() => { b.textContent = "Copiar"; }, 2000);
+});
+
+try {
+  const saved = JSON.parse(localStorage.getItem("fv_dados") || "null");
+  if (saved) {
+    for (const k of ["nome","email","celular","cpf"]) {
+      if (saved[k]) document.getElementById(k).value = saved[k];
+    }
+    syncCard();
+  }
+} catch {}
+</script>
+</body>
+</html>

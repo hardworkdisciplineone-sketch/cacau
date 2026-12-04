@@ -1,0 +1,14 @@
+Fábrica de Vídeos IA · como colocar os vídeos
+
+1) VSL do topo (vertical 9:16)
+   Salve o vídeo em assets/videos/vsl.mp4 (e, se quiser, uma capa em assets/videos/vsl-poster.webp).
+   No index.html, procure: <video id="vsl" playsinline preload="none"></video>
+   e troque por:        <video id="vsl" src="assets/videos/vsl.mp4" poster="assets/videos/vsl-poster.webp" playsinline preload="metadata"></video>
+   A capa com o botão de play some quando a pessoa toca e o vídeo começa com controles.
+
+2) Carrossel de estilos
+   Cada card tem um <video muted loop playsinline preload="none" ...> com o comentário
+   <!-- coloque aqui: src="assets/videos/NOME.mp4" -->. Ponha o arquivo em assets/videos/ e
+   adicione src="assets/videos/NOME.mp4" no <video> daquele card. Ele toca sozinho, mudo, só quando aparece na tela.
+   Nomes esperados: novela-fruta, novela-romance, dorama, realista, ugc, terror, documentario, skin, viral, cartoon-3d-gato.
+   Dica: vídeos curtos (5 a 10 s), 432x768, H.264, sem som, até ~1 MB cada.
