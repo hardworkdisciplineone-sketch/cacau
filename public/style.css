@@ -407,3 +407,6 @@ footer a[href^=mailto],details p a[href^=mailto]{display:inline-block;padding:10
 .heroreelwrap .stk.b{right:-8px;top:auto;bottom:-16px}
 .heroreelwrap .stk.c{left:-4px;top:auto;bottom:-16px}
 .heroreelwrap{margin-bottom:12px}
+
+/* telas bem estreitas (320px): botão e título cabem sem quebrar */
+@media(max-width:350px){.btn{font-size:17px;padding-left:14px;padding-right:14px}.vslsec h1{font-size:31px}.mk{-webkit-box-decoration-break:clone;box-decoration-break:clone}}
