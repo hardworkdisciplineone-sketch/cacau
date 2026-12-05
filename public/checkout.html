@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Finalizar compra · Fábrica de Vídeos IA</title>
-<meta name="description" content="Pague no Pix e receba o acesso à Fábrica de Vídeos IA no seu e-mail.">
+<meta name="description" content="Pague no Pix e receba o acesso à Fábrica de Vídeos IA na hora pelo WhatsApp.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F6F4EE">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -51,6 +51,7 @@ label.rot span{font-weight:600;color:var(--mut);font-size:12px}
 .aviso.on{display:block}
 .okbox{display:none;text-align:center}
 .okbox.on{display:block}
+.btn.wpp{margin-top:18px;background:#25D366;color:#0B2E14}
 .selo{display:inline-block;margin-top:8px;border:2.5px solid var(--ok);color:var(--ok);font-family:var(--disp);font-weight:800;padding:4px 12px;border-radius:10px;transform:rotate(-4deg)}
 </style>
 <!-- Google Tag Manager -->
@@ -82,7 +83,7 @@ label.rot span{font-weight:600;color:var(--mut);font-size:12px}
       <input class="campo" id="nome" name="nome" type="text" autocomplete="name" placeholder="Seu nome e sobrenome">
       <p class="erro" id="erro-nome"></p>
 
-      <label class="rot" for="email">E-mail <span>o acesso chega aqui</span></label>
+      <label class="rot" for="email">E-mail <span>pra enviar seu comprovante</span></label>
       <input class="campo" id="email" name="email" type="email" autocomplete="email" placeholder="voce@email.com">
       <p class="erro" id="erro-email"></p>
 
@@ -97,7 +98,7 @@ label.rot span{font-weight:600;color:var(--mut);font-size:12px}
       <div class="total"><span>Total do pedido</span><b>R$ 37</b></div>
       <p style="color:var(--mut);font-size:13px;font-weight:600">Pagamento único, sem mensalidade.</p>
 
-      <button class="btn gera" id="gerar" type="submit">Gerar Pix de R$ 37<small>aprovação na hora · acesso no seu e-mail</small></button>
+      <button class="btn gera" id="gerar" type="submit">Gerar Pix de R$ 37<small>aprovação na hora · acesso pelo WhatsApp</small></button>
       <p class="aviso" id="aviso"></p>
     </form>
 
@@ -119,7 +120,7 @@ label.rot span{font-weight:600;color:var(--mut);font-size:12px}
       <input class="campo" id="codigo" readonly>
       <button class="copiar" id="copiar" type="button">Copiar</button>
     </div>
-    <p class="seguro">Abre o app do banco, escolhe Pix e cola o código. Assim que o pagamento cair, o acesso chega no seu e-mail.</p>
+    <p class="seguro">Abre o app do banco, escolhe Pix e cola o código. Assim que o pagamento cair, você é levado pro nosso WhatsApp pra receber o acesso.</p>
   </section>
 
   <section id="expirado" class="pixbox caixa" style="margin-top:22px">
@@ -131,7 +132,8 @@ label.rot span{font-weight:600;color:var(--mut);font-size:12px}
   <section id="pago" class="okbox caixa" style="margin-top:22px">
     <span class="selo">pago</span>
     <h2 style="font-size:32px;margin-top:12px">Pagamento aprovado</h2>
-    <p style="margin-top:8px;font-weight:600">Sua Fábrica de Vídeos IA já está garantida. O acesso chega no seu e-mail.</p>
+    <p style="margin-top:8px;font-weight:600">Sua Fábrica de Vídeos IA já está garantida. Agora é só chamar a gente no WhatsApp que liberamos seu acesso.</p>
+    <a class="btn wpp" id="wpp" href="https://wa.me/5519989130292" target="_blank" rel="noopener">Receber meu acesso no WhatsApp<small id="wppauto">abrindo o WhatsApp em 3s…</small></a>
   </section>
 
   <p class="seguro">Pagamento processado pela Cakto. Compra segura, com 7 dias de garantia.</p>
@@ -232,6 +234,26 @@ function fmt(ms) {
   return m + ":" + r;
 }
 
+const WPP = "5519989130292";
+function irProWhats(pedido) {
+  const d = dados();
+  const msg = "Oi! Acabei de comprar a Fábrica de Vídeos IA e quero receber meu acesso." +
+    (d.nome ? "\nNome: " + d.nome : "") + (d.email ? "\nE-mail: " + d.email : "") + (pedido ? "\nPedido: " + pedido : "");
+  const link = "https://wa.me/" + WPP + "?text=" + encodeURIComponent(msg);
+  const a = document.getElementById("wpp");
+  a.href = link;
+  a.addEventListener("click", () => { (window.dataLayer = window.dataLayer || []).push({ event: "wpp_acesso_click" }); });
+  let n = 3;
+  const lab = document.getElementById("wppauto");
+  const t = setInterval(() => {
+    n--;
+    if (n > 0) { lab.textContent = "abrindo o WhatsApp em " + n + "s…"; return; }
+    clearInterval(t);
+    lab.textContent = "se não abriu, toca no botão";
+    location.href = link;
+  }, 1000);
+}
+
 function startTimers(pedido) {
   clearInterval(tickTimer);
   clearInterval(pollTimer);
@@ -255,6 +277,7 @@ function startTimers(pedido) {
         clearInterval(pollTimer);
         clearInterval(tickTimer);
         setView("pago");
+        irProWhats(pedido);
       } else if (j.status === "falhou") {
         clearInterval(pollTimer);
         clearInterval(tickTimer);

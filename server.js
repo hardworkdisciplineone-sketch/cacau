@@ -265,6 +265,9 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/checkout" || url.pathname === "/checkout/") {
       filePath = path.join(ROOT, "checkout.html");
     }
+    if (url.pathname === "/obrigado" || url.pathname === "/obrigado/") {
+      filePath = path.join(ROOT, "obrigado.html");
+    }
     if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
       filePath = path.join(filePath, "index.html");
     }

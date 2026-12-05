@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compra confirmada · Fábrica de Vídeos IA</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F4EE">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+main{max-width:520px;margin:0 auto;padding:48px 20px;text-align:center}
+h1{font-family:var(--disp);font-size:34px;letter-spacing:-.03em;line-height:1.05;margin:14px 0 10px}
+p{font-weight:600;color:var(--ink2)}
+.btn.wpp{margin-top:22px;background:#25D366;color:#0B2E14}
+</style>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NQW23QWH');</script>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NQW23QWH" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<main>
+  <h1>Compra confirmada!</h1>
+  <p>Sua Fábrica de Vídeos IA está garantida. Chama a gente no WhatsApp que liberamos seu acesso agora.</p>
+  <a class="btn wpp" id="wpp" href="https://wa.me/5519989130292" rel="noopener">Receber meu acesso no WhatsApp<small id="wppauto">abrindo o WhatsApp em 3s…</small></a>
+</main>
+<script>
+(function(){
+  var msg = "Oi! Acabei de comprar a Fábrica de Vídeos IA e quero receber meu acesso.";
+  var link = "https://wa.me/5519989130292?text=" + encodeURIComponent(msg);
+  var a = document.getElementById("wpp"), lab = document.getElementById("wppauto"), n = 3;
+  a.href = link;
+  a.addEventListener("click", function(){ (window.dataLayer = window.dataLayer || []).push({ event: "wpp_acesso_click" }); });
+  var t = setInterval(function(){
+    n--;
+    if (n > 0) { lab.textContent = "abrindo o WhatsApp em " + n + "s…"; return; }
+    clearInterval(t);
+    lab.textContent = "se não abriu, toca no botão";
+    location.href = link;
+  }, 1000);
+})();
+</script>
+</body>
+</html>
