@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel · Fábrica de Vídeos IA</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/membros.css">
+</head>
+<body>
+<header class="top"><div class="m-wrap m-top">
+  <a class="logo" href="/" aria-label="Fábrica de Vídeos IA"><img src="/assets/logo.svg" alt="" width="34" height="34">Fábrica de Vídeos <b>IA</b></a>
+  <span class="m-tag">painel</span>
+</div></header>
+<main class="m-wrap m-main">
+  <form class="m-card" id="f" autocomplete="off">
+    <h2>Liberar acesso</h2>
+    <p>Preenche e toca em gerar. Sai o link pessoal do cliente e a mensagem pronta pra mandar no WhatsApp.</p>
+
+    <label class="m-rot" for="key">Senha do painel <span>fica salva neste aparelho</span></label>
+    <input class="m-campo" id="key" type="password" autocomplete="current-password">
+
+    <label class="m-rot" for="nome">Nome do cliente</label>
+    <input class="m-campo" id="nome" type="text" placeholder="Maria Souza">
+
+    <label class="m-rot" for="email">E-mail <span>opcional · serve pra bloquear depois</span></label>
+    <input class="m-campo" id="email" type="email" placeholder="maria@email.com">
+
+    <label class="m-rot" for="wpp">WhatsApp do cliente <span>opcional · abre a conversa direto</span></label>
+    <input class="m-campo" id="wpp" type="tel" inputmode="tel" placeholder="(11) 98765-4321">
+
+    <button class="m-btn" type="submit" id="go">Gerar acesso</button>
+    <p class="m-aviso" id="st" aria-live="polite"></p>
+  </form>
+
+  <section class="m-card" id="res" hidden>
+    <h2>Pronto <span class="m-ok">✓</span></h2>
+    <label class="m-rot" for="msg">Mensagem pro cliente</label>
+    <textarea class="m-campo" id="msg" readonly style="min-height:170px"></textarea>
+    <button class="m-btn alt" type="button" id="copy">Copiar mensagem</button>
+    <a class="m-btn wpp" id="open" href="#" target="_blank" rel="noopener">Abrir conversa no WhatsApp</a>
+    <p class="m-aviso">Código deste acesso: <b id="cid"></b>. Pra bloquear (reembolso), coloque esse código ou o e-mail na variável <b>REVOKED</b> no Railway, separados por vírgula.</p>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+$("key").value = localStorage.getItem("fv_admin") || "";
+$("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("st").textContent = "Gerando…";
+  $("go").disabled = true;
+  try {
+    const r = await fetch("/api/admin/link", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-Key": $("key").value },
+      body: JSON.stringify({ nome: $("nome").value, email: $("email").value }),
+    });
+    const j = await r.json();
+    if (!r.ok) { $("st").innerHTML = '<span class="m-err">' + (j.erro || "Erro") + "</span>"; return; }
+    localStorage.setItem("fv_admin", $("key").value);
+    const primeiro = $("nome").value.trim().split(/\s+/)[0];
+    const msg = "Oi, " + primeiro + "! Seu acesso à Fábrica de Vídeos IA tá liberado 🎬\n\n" +
+      "Toca no link pra entrar (ele é só seu, não compartilha):\n" + j.link + "\n\n" +
+      "Lá dentro, faz o Passo 1 primeiro: ativar a IA com o bônus de 1 bilhão de tokens. Qualquer dúvida, me chama aqui.";
+    $("msg").value = msg;
+    $("cid").textContent = j.id;
+    const tel = $("wpp").value.replace(/\D/g, "");
+    $("open").href = "https://wa.me/" + (tel ? (tel.length <= 11 ? "55" + tel : tel) : "") + "?text=" + encodeURIComponent(msg);
+    $("res").hidden = false;
+    $("st").textContent = "";
+    $("res").scrollIntoView({ behavior: "smooth" });
+  } catch {
+    $("st").innerHTML = '<span class="m-err">Sem conexão. Tenta de novo.</span>';
+  } finally {
+    $("go").disabled = false;
+  }
+});
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("msg").value); } catch { $("msg").select(); document.execCommand("copy"); }
+  $("copy").textContent = "Copiado ✓";
+  setTimeout(() => { $("copy").textContent = "Copiar mensagem"; }, 1800);
+});
+</script>
+</body>
+</html>

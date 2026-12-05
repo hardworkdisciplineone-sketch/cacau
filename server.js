@@ -4,6 +4,7 @@ const path = require("path");
 const crypto = require("crypto");
 const zlib = require("zlib");
 const QRCode = require("qrcode");
+const members = require("./members");
 
 const ROOT = path.join(__dirname, "public");
 const PORT = Number(process.env.PORT || 8080);
@@ -177,6 +178,7 @@ const server = http.createServer(async (req, res) => {
       return res.end();
     }
     const url = new URL(req.url, "http://localhost");
+    if (await members.handle(req, res, url)) return;
 
     if (req.method === "POST" && url.pathname === "/api/checkout") {
       let raw;

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar · Fábrica de Vídeos IA</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F4EE">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/membros.css">
+</head>
+<body>
+<header class="top"><div class="m-wrap m-top">
+  <a class="logo" href="/" aria-label="Fábrica de Vídeos IA"><img src="/assets/logo.svg" alt="" width="34" height="34">Fábrica de Vídeos <b>IA</b></a>
+</div></header>
+<main class="m-wrap m-main">
+  <section class="m-card">
+    <span class="m-tag">área de membros</span>
+    <h2 style="margin-top:10px">Entre pelo seu link de acesso</h2>
+    <p id="msg">Seu acesso é um link pessoal que enviamos no WhatsApp depois da compra. É só tocar nele que você entra direto.</p>
+    <p>Perdeu o link ou trocou de celular? Chama a gente que mandamos de novo.</p>
+    <a class="m-btn wpp" href="https://wa.me/5519989130292?text=Oi!%20Preciso%20do%20meu%20link%20de%20acesso%20da%20F%C3%A1brica%20de%20V%C3%ADdeos%20IA." rel="noopener">Pedir meu link no WhatsApp</a>
+    <a class="m-btn alt" href="/">Ainda não comprei</a>
+  </section>
+</main>
+<script>
+if (new URLSearchParams(location.search).get("erro")) {
+  document.getElementById("msg").innerHTML = '<span class="m-err">Esse link não vale mais ou veio incompleto.</span> Confere se copiou o link inteiro, ou pede um novo no WhatsApp.';
+}
+</script>
+</body>
+</html>

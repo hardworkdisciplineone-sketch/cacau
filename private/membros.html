@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Área de membros · Fábrica de Vídeos IA</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F4EE">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/membros.css">
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NQW23QWH');</script>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NQW23QWH" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+<header class="top"><div class="m-wrap m-top">
+  <a class="logo" href="/membros" aria-label="Fábrica de Vídeos IA"><img src="/assets/logo.svg" alt="" width="34" height="34">Fábrica de Vídeos <b>IA</b></a>
+  <a class="m-link" href="/sair">Sair</a>
+</div></header>
+
+<main class="m-wrap m-main">
+  <section class="m-hello">
+    <span class="m-tag">área de membros</span>
+    <h1>Oi{{NOME_VIRGULA}} bora fazer seu primeiro vídeo?</h1>
+    <p style="font-weight:600;color:var(--ink2)">São 3 passos, todos pelo celular. Faz na ordem que em poucos minutos você tem um vídeo pronto pra postar.</p>
+  </section>
+
+  <nav class="m-nav" aria-label="Seções">
+    <a href="#comecar">1 · Ativar a IA</a>
+    <a href="#fabrica">2 · Fábrica</a>
+    <a href="#curso">3 · Curso</a>
+    <a href="#suporte">Suporte</a>
+  </nav>
+
+  <!-- PASSO 1 -->
+  <section class="m-card" id="comecar">
+    <span class="m-tag">passo 1</span>
+    <h2 style="margin-top:10px">Ative sua IA com 1 bilhão de tokens</h2>
+    <p>Os vídeos são feitos pela <b>Muse</b>, a IA da Meta. Criando sua conta pelo nosso convite, você entra com <b>1 bilhão de tokens de bônus</b>. Dá pra fazer muito vídeo sem pagar nada.</p>
+    <ol class="m-steps">
+      <li><span class="n">1</span><span>Toca no botão abaixo. <b>Tem que ser por ele</b>, senão o bônus não entra.</span></li>
+      <li><span class="n">2</span><span>Coloca seu <b>número de celular ou e-mail</b> e confirma o código que chegar.</span></li>
+      <li><span class="n">3</span><span>Pronto. Você pode usar no <b>app da Muse</b> (iPhone ou Android) ou direto pelo <b>WhatsApp</b>.</span></li>
+    </ol>
+    <a class="m-btn" id="invite" href="{{MUSE_INVITE}}" target="_blank" rel="noopener">Criar minha conta com o bônus<small>abre a Muse em outra aba · leva 1 minuto</small></a>
+    <p class="m-aviso">Já tem conta na Muse? Pode usar a sua mesmo. O bônus de convite vale pra conta nova.</p>
+  </section>
+
+  <!-- PASSO 2 -->
+  <section class="m-card" id="fabrica">
+    <span class="m-tag">passo 2</span>
+    <h2 style="margin-top:10px">Fábrica: monte o pedido do vídeo</h2>
+    <p>Escolhe o estilo, o tema e o idioma. A Fábrica escreve o pedido completo: roteiro, voz, edição, capa, título, legenda e hashtags. Você só copia e cola na Muse.</p>
+
+    <span class="m-rot">Estilo do vídeo</span>
+    <div class="m-chips" id="estilos" role="group" aria-label="Estilo do vídeo"></div>
+
+    <label class="m-rot" for="tema">Sobre o quê? <span>pode deixar em branco que a IA escolhe</span></label>
+    <input class="m-campo" id="tema" type="text" placeholder="">
+    <button class="m-mini" type="button" id="ideia">🎲 Me dá uma ideia</button>
+
+    <div class="m-row">
+      <div>
+        <label class="m-rot" for="idioma">Idioma</label>
+        <select class="m-campo" id="idioma">
+          <option>português do Brasil</option>
+          <option>inglês (EUA)</option>
+          <option>espanhol</option>
+          <option>francês</option>
+          <option>alemão</option>
+          <option>italiano</option>
+        </select>
+      </div>
+      <div>
+        <label class="m-rot" for="duracao">Duração</label>
+        <select class="m-campo" id="duracao">
+          <option value="30 segundos">30 segundos</option>
+          <option value="1 minuto" selected>1 minuto</option>
+          <option value="2 minutos">2 minutos</option>
+          <option value="3 minutos">3 minutos</option>
+          <option value="5 minutos">5 minutos</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="m-rot" for="pedido">Seu pedido pronto <span>pode editar se quiser</span></label>
+    <textarea class="m-campo" id="pedido" readonly></textarea>
+    <button class="m-btn" type="button" id="copiar">Copiar pedido<small>depois cola na Muse e manda</small></button>
+    <a class="m-btn alt" href="https://muse.ai/" target="_blank" rel="noopener">Abrir a Muse</a>
+    <p class="m-aviso">Dica: quando o vídeo chegar, pede ajustes na mesma conversa: “deixa a legenda maior”, “troca a voz por uma feminina”, “faz a parte 2”.</p>
+  </section>
+
+  <!-- PASSO 3 -->
+  <section class="m-card m-acc" id="curso">
+    <span class="m-tag">passo 3</span>
+    <h2 style="margin-top:10px">Curso: do primeiro vídeo à monetização</h2>
+    <p style="margin-bottom:6px">Aulas curtas, direto ao ponto. Abre uma por vez.</p>
+
+    <details>
+      <summary>1. Como a Fábrica funciona</summary>
+      <div class="body">
+        <p>A <b>Fábrica</b> (aqui na área de membros) monta o pedido certo pro estilo que você quer. A <b>Muse</b>, a IA da Meta, recebe esse pedido e gera o vídeo com roteiro, voz, cenas, edição e legenda.</p>
+        <p>Por que isso funciona melhor que pedir “faz um vídeo”? Porque o pedido já vem com tudo que deixa o vídeo viral: gancho nos 3 primeiros segundos, ritmo, legenda grande, formato vertical e final que prende.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>2. Seu primeiro vídeo, passo a passo</summary>
+      <div class="body">
+        <ol>
+          <li>Faz o <b>Passo 1</b> (conta na Muse com bônus).</li>
+          <li>Na <b>Fábrica</b>, escolhe um estilo. Pra começar, <b>Novela de fruta</b> ou <b>Terror</b> são os mais fáceis de viralizar.</li>
+          <li>Toca em <b>Copiar pedido</b>.</li>
+          <li>Abre a Muse (app ou WhatsApp), cola e manda.</li>
+          <li>Espera o vídeo ficar pronto. Se a Muse fizer alguma pergunta, responde curto.</li>
+          <li>Assistiu e quer mudar algo? Pede na mesma conversa. Gostou? <b>Baixa o vídeo</b> e copia o título, a legenda e as hashtags que ela mandar.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details>
+      <summary>3. Ajustes que fazem o vídeo bombar</summary>
+      <div class="body">
+        <ul>
+          <li><b>Gancho:</b> se os 3 primeiros segundos estão fracos, pede “começa com uma frase chocante”.</li>
+          <li><b>Personagens:</b> pede “mantém os mesmos personagens e o mesmo visual do começo ao fim”.</li>
+          <li><b>Série:</b> vídeo que deu certo vira “Parte 2”, “Parte 3”. Série prende seguidor.</li>
+          <li><b>Legenda:</b> grande, no meio da tela, poucas palavras por vez.</li>
+          <li><b>Duração:</b> 1 minuto ou mais costuma ser melhor pra monetizar no TikTok e no Facebook.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>4. Criando as contas certas pra postar</summary>
+      <div class="body">
+        <ul>
+          <li>Cria <b>uma conta por nicho</b> (ex.: só novela de fruta). O algoritmo entende rápido pra quem mostrar.</li>
+          <li>Nome e foto ligados ao nicho. Bio curta dizendo o que a pessoa vai ver ali.</li>
+          <li>Posta o mesmo vídeo no <b>TikTok, Reels (Instagram) e Facebook</b>. Baixa o vídeo original, sem marca d’água de outro app.</li>
+          <li>Nos primeiros dias, assiste e curte vídeos do seu nicho com a conta nova. Ajuda a “aquecer”.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>5. Rotina de postagem</summary>
+      <div class="body">
+        <ul>
+          <li><b>2 a 3 vídeos por dia</b> por conta é um bom ritmo. Constância vale mais que perfeição.</li>
+          <li>Melhores horários pra testar: <b>12h, 18h e 21h</b>. Depois olha nas estatísticas quando seu público está online.</li>
+          <li>Usa o título e as hashtags que a Muse gerou. Legenda com pergunta (“você perdoaria?”) puxa comentário.</li>
+          <li>A cada semana, vê quais vídeos foram melhor e faz mais do mesmo estilo.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>6. Monetização: TikTok, Facebook e Instagram</summary>
+      <div class="body">
+        <p>Cada rede tem seus programas de pagamento, e os requisitos mudam com o tempo e por país. Por isso, confira sempre dentro do app:</p>
+        <ul>
+          <li><b>TikTok:</b> Perfil → menu → <b>Ferramentas do criador</b>. Lá aparecem os programas disponíveis pra sua conta (como o de recompensas por vídeos com mais de 1 minuto) e o que falta pra entrar, normalmente idade mínima, número de seguidores e de visualizações.</li>
+          <li><b>Facebook:</b> Página ou perfil profissional → <b>Painel profissional → Monetização</b>. A Meta libera monetização de conteúdo e bônus por convite pra quem posta com frequência.</li>
+          <li><b>Instagram:</b> Perfil profissional → <b>Painel profissional</b>. Lá aparecem bônus e recursos de monetização liberados pra sua conta.</li>
+        </ul>
+        <p>O que acelera em todas: postar todo dia, vídeos com mais de 1 minuto e conteúdo original (feito por você na Fábrica, não repostado de outra conta).</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>7. Ganhar em dólar</summary>
+      <div class="body">
+        <p>Visualização de público dos EUA e da Europa costuma pagar bem mais. Na Fábrica, escolhe o idioma <b>inglês</b> ou <b>espanhol</b> e cria contas focadas nesse público, com nome, bio e legenda no idioma.</p>
+        <p>Estilos que funcionam bem lá fora: novela de fruta, terror, curiosidades e histórias narradas.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>8. Regras pra não perder a conta</summary>
+      <div class="body">
+        <ul>
+          <li><b>Marque como conteúdo de IA</b> quando a rede pedir (TikTok e Meta têm essa opção ao postar). Vídeo realista sem o rótulo pode ser derrubado.</li>
+          <li>Não use personagens, músicas ou marcas famosas que têm dono.</li>
+          <li>Nada de fingir que é notícia real, nem de usar o rosto de pessoas reais.</li>
+          <li>Não reposte vídeo de outras contas: só o que você criou.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <section class="m-card" id="suporte">
+    <h2>Travou em alguma parte?</h2>
+    <p>Chama a gente no WhatsApp. A ajuda vai até você postar o seu primeiro vídeo.</p>
+    <a class="m-btn wpp" href="https://wa.me/5519989130292?text=Oi!%20Sou%20aluno%20da%20F%C3%A1brica%20de%20V%C3%ADdeos%20IA%20e%20preciso%20de%20ajuda." target="_blank" rel="noopener">Falar no WhatsApp</a>
+  </section>
+</main>
+
+<div class="m-toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var NOME = "{{NOME}}";
+  var h = document.querySelector(".m-hello h1");
+  h.textContent = h.textContent.replace("{{NOME_VIRGULA}}", NOME ? ", " + NOME + "!" : "!");
+
+  var ESTILOS = [
+    { id:"fruta", nome:"Novela de fruta", visual:"animação 3D estilo Pixar com frutas e legumes como personagens humanizados, com rosto expressivo, olhos grandes e roupas", narr:"drama de novela com traição, ciúme, segredo revelado e reviravolta", ideias:["a morango descobre que o namorado banana tem outra família","a laranja pobre se apaixona pelo abacaxi milionário","a uva é trocada na maternidade e descobre a verdade 20 anos depois","a melancia expulsa a filha de casa e se arrepende"] },
+    { id:"romance", nome:"Novela de romance", visual:"cenas realistas e cinematográficas, iluminação dramática, atores bonitos e expressivos", narr:"história de paixão, traição e vingança contada como novela", ideias:["a empregada que descobre que o patrão é o pai do filho dela","noiva abandonada no altar volta 5 anos depois rica","ele fingiu ser pobre pra testar a namorada"] },
+    { id:"dorama", nome:"Dorama", visual:"estilo dorama coreano, cenas cinematográficas suaves, cores pastel, Seul ao fundo", narr:"romance coreano com encontro inesperado, mal-entendido e declaração emocionante", ideias:["CEO frio se apaixona pela estagiária desastrada","casamento por contrato que vira amor de verdade","amor de infância se reencontra 10 anos depois"] },
+    { id:"terror", nome:"Terror", visual:"cenas sombrias e realistas, neblina, luz fraca, clima de suspense", narr:"história de terror com tensão crescente e final assustador", ideias:["a babá que recebe ligações vindas de dentro da casa","o elevador que para num andar que não existe","a foto antiga onde aparece alguém que ninguém conhece"] },
+    { id:"realista", nome:"Vídeo realista", visual:"imagens ultrarrealistas, parecendo filmadas com câmera profissional", narr:"história envolvente contada com cenas que parecem reais", ideias:["um dia na vida de um faroleiro isolado","o cachorro que esperou o dono por 10 anos","como seria a vida em Marte em 2080"] },
+    { id:"ugc", nome:"UGC (pessoa falando)", visual:"pessoa realista falando direto pra câmera, estilo selfie no celular, ambiente de casa", narr:"depoimento em primeira pessoa, informal e próximo", ideias:["3 hábitos que mudaram minha manhã","o erro que eu cometia todo dia sem saber","coisas que ninguém te conta sobre morar sozinho"] },
+    { id:"curiosidade", nome:"Curiosidades", visual:"animação 3D colorida e dinâmica, ilustrando cada fato", narr:"lista de curiosidades surpreendentes, uma mais chocante que a outra", ideias:["5 coisas que acontecem no seu corpo quando você dorme","animais que parecem de outro planeta","o que aconteceria se a Lua sumisse"] },
+    { id:"documentario", nome:"Documentário", visual:"estilo documentário cinematográfico, imagens históricas recriadas, mapas e legendas de época", narr:"narração séria e envolvente sobre um fato histórico", ideias:["o mistério do navio que sumiu sem deixar rastro","como os egípcios construíram as pirâmides","a cidade que foi engolida pelo mar"] },
+    { id:"cartoon3d", nome:"Cartoon 3D", visual:"cartoon 3D fofo e colorido, personagens carismáticos", narr:"história divertida com lição no final", ideias:["o gatinho que queria ser leão","a nuvem que tinha medo de chover","o robô que aprendeu a sentir"] },
+    { id:"explicativo", nome:"Explicativo 3D", visual:"animação 3D didática, objetos e diagramas animados", narr:"explicação simples e visual de como algo funciona", ideias:["como funciona um avião","por que o céu é azul","o que tem dentro de um vulcão"] },
+    { id:"historia", nome:"História narrada", visual:"ilustrações cinematográficas que acompanham a narração", narr:"conto narrado em primeira pessoa com reviravolta no final", ideias:["a carta que chegou 40 anos atrasada","o mendigo que era herdeiro de uma fortuna","a mulher que acordou em 1995"] },
+    { id:"2d", nome:"Animação 2D", visual:"animação 2D estilo desenho, traço limpo e cores vivas", narr:"história curta e emocionante", ideias:["o menino que vendia balas no farol","a avó que guardava um segredo","dois irmãos separados na infância"] },
+    { id:"stickman", nome:"Stickman", visual:"bonecos palito animados em fundo branco, simples e expressivos", narr:"situações engraçadas e identificáveis do dia a dia", ideias:["eu tentando acordar cedo","tipos de pessoa no ônibus","quando a mãe fala ‘a gente conversa em casa’"] },
+    { id:"lowpoly", nome:"Low poly", visual:"mundo 3D low poly, formas geométricas e cores chapadas", narr:"aventura curta com desafio e vitória", ideias:["a viagem da gota d’água até o mar","o explorador perdido na ilha","a corrida dos carrinhos de brinquedo"] },
+    { id:"skin", nome:"Skin de games", visual:"cenas no estilo de jogos de tiro e battle royale, skins chamativas", narr:"história de jogador com virada épica", ideias:["o noob que virou o melhor do servidor","a skin amaldiçoada","último vivo contra o esquadrão inteiro"] },
+    { id:"viral3d", nome:"3D viral", visual:"3D hiper detalhado, satisfatório e impressionante, câmera em movimento", narr:"cenas impressionantes que prendem até o fim", ideias:["uma cidade feita de doces","prédio sendo construído em 1 minuto","o maior castelo de areia do mundo"] },
+    { id:"infantil", nome:"Infantil", visual:"animação colorida e fofa pra crianças, personagens simpáticos", narr:"história infantil com mensagem positiva, linguagem simples", ideias:["o dinossauro que não queria escovar os dentes","a aventura das letrinhas","o patinho que aprendeu a dividir"] },
+    { id:"cartoonexp", nome:"Cartoon explicativo", visual:"cartoon com personagem apresentador, estilo vídeo educativo", narr:"explicação divertida de um assunto com exemplos", ideias:["como juntar seu primeiro mil","por que a gente sonha","o que é inflação, explicado pra criança"] },
+    { id:"dancinha", nome:"Dancinha (trend)", visual:"personagem 3D carismático dançando, cenário colorido, iluminação de clipe", narr:"vídeo curto, animado, no ritmo da música", ideias:["frutas dançando a trend do momento","bebê dançando na festa","gato dançando funk"] },
+    { id:"livre", nome:"Outro (livre)", visual:"o estilo visual que combinar melhor com o tema", narr:"história envolvente com começo, meio e fim", ideias:["escreva o tema do seu jeito no campo acima"] }
+  ];
+
+  var atual = ESTILOS[0], idxIdeia = 0;
+  var box = document.getElementById("estilos"), tema = document.getElementById("tema"),
+      idioma = document.getElementById("idioma"), duracao = document.getElementById("duracao"),
+      pedido = document.getElementById("pedido");
+
+  ESTILOS.forEach(function(e, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "m-chip"; b.textContent = e.nome;
+    b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.addEventListener("click", function(){
+      atual = e; idxIdeia = 0;
+      [].forEach.call(box.children, function(c){ c.setAttribute("aria-pressed", c === b ? "true" : "false"); });
+      tema.placeholder = "ex.: " + e.ideias[0];
+      montar();
+    });
+    box.appendChild(b);
+  });
+  tema.placeholder = "ex.: " + atual.ideias[0];
+
+  document.getElementById("ideia").addEventListener("click", function(){
+    if (atual.id === "livre") { tema.focus(); return; }
+    tema.value = atual.ideias[idxIdeia++ % atual.ideias.length];
+    montar();
+  });
+
+  function montar(){
+    var t = tema.value.trim() || ("escolha você um tema que combine com o estilo e tenha grande chance de viralizar");
+    var lang = idioma.value;
+    pedido.value =
+      "Crie um vídeo completo, pronto pra postar, com estas especificações:\n\n" +
+      "ESTILO: " + atual.nome + " (" + atual.visual + ")\n" +
+      "TEMA: " + t + "\n" +
+      "DURAÇÃO: cerca de " + duracao.value + "\n" +
+      "FORMATO: vertical 9:16, pra TikTok, Reels e Facebook\n" +
+      "IDIOMA: narração, falas e legendas em " + lang + "\n\n" +
+      "Faça tudo isto:\n" +
+      "1. Roteiro: " + atual.narr + ". Comece com um gancho forte nos 3 primeiros segundos e termine com um final que prende (reviravolta, suspense ou pergunta pro público).\n" +
+      "2. Voz e narração naturais e com emoção, em " + lang + ".\n" +
+      "3. Cenas no estilo pedido, mantendo os mesmos personagens e o mesmo visual do começo ao fim.\n" +
+      "4. Edição com cortes dinâmicos, música de fundo e efeitos sonoros que combinem com o clima.\n" +
+      "5. Legendas grandes e legíveis no meio da tela, poucas palavras por vez.\n" +
+      "6. Uma capa (thumbnail) chamativa.\n\n" +
+      "No final, me entregue o vídeo pronto pra baixar e, em texto: um título viral, uma legenda pra postagem com uma pergunta pro público e 10 hashtags, tudo em " + lang + ". Não use personagens, músicas ou marcas famosas que tenham dono.";
+  }
+  [tema, idioma, duracao].forEach(function(el){ el.addEventListener("input", montar); el.addEventListener("change", montar); });
+  montar();
+
+  var toast = document.getElementById("toast"), tt;
+  function aviso(msg){ toast.textContent = msg; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(function(){ toast.classList.remove("on"); }, 2200); }
+  document.getElementById("copiar").addEventListener("click", function(){
+    var ok = function(){ aviso("Pedido copiado ✓ agora cola na Muse"); (window.dataLayer = window.dataLayer || []).push({ event: "fabrica_copiar", estilo: atual.id }); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pedido.value).then(ok, function(){ pedido.select(); document.execCommand("copy"); ok(); });
+    else { pedido.select(); document.execCommand("copy"); ok(); }
+  });
+  document.getElementById("invite").addEventListener("click", function(){ (window.dataLayer = window.dataLayer || []).push({ event: "muse_convite_click" }); });
+})();
+</script>
+</body>
+</html>
