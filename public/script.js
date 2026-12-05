@@ -61,16 +61,6 @@
     else playAll();
   });
 
-  /* VSL: quando o vídeo tiver src, a capa vira botão de play */
-  var box=d.getElementById('vslbox'),vsl=d.getElementById('vsl');
-  if(box&&vsl){
-    var cover=box.querySelector('.vsl-cover');
-    cover.addEventListener('click',function(){
-      if(!vsl.getAttribute('src')&&!vsl.querySelector('source'))return;
-      box.classList.add('playing');vsl.setAttribute('controls','');var p=vsl.play();if(p&&p.catch)p.catch(function(){});
-    });
-  }
-
   /* lightbox dos prints */
   var lb=d.getElementById('lb'),lbi=lb.querySelector('img');
   d.addEventListener('click',function(e){
