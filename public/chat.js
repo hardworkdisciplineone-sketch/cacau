@@ -105,7 +105,8 @@
 .fvchat-av{width:46px;height:46px;border-radius:50%;background:#FF4A1C url(assets/tipos/novela-fruta.webp) 42% 38%/cover no-repeat;border:2.5px solid #fff;flex:none}\
 .fvchat-head b{display:block;font-size:15px;line-height:1.2}\
 .fvchat-head small{display:block;font-size:12px;opacity:.75;line-height:1.2}\
-.fvchat-x{margin-left:auto;width:48px;height:48px;border:2.5px solid #fff;border-radius:50%;background:#E5232B;color:#fff;font:800 34px/1 Manrope,system-ui,sans-serif;padding:0 0 4px;cursor:pointer;flex:none;animation:fvpulse 1.4s ease-in-out infinite}\
+.fvchat-x{margin-left:auto;width:48px;height:48px;border:2.5px solid #fff;border-radius:50%;background:#E5232B;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;flex:none;animation:fvpulse 1.4s ease-in-out infinite}\
+.fvchat-x svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:3.6;stroke-linecap:round}\
 @keyframes fvpulse{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(229,35,43,.7)}60%{transform:scale(1.1);box-shadow:0 0 0 11px rgba(229,35,43,0)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(229,35,43,0)}}\
 @media(prefers-reduced-motion:reduce){.fvchat-x{animation:none}}\
 .fvchat-msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}\
@@ -198,7 +199,7 @@
     var head = el("div", "fvchat-head");
     var av = el("div", "fvchat-av"); av.setAttribute("role", "img"); av.setAttribute("aria-label", "Fábrica de Vídeos IA"); head.appendChild(av);
     var t = el("div"); t.appendChild(el("b", "", "Fábrica de Vídeos IA")); t.appendChild(el("small", "", "assistente automático · responde na hora")); head.appendChild(t);
-    var x = el("button", "fvchat-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Fechar"); x.addEventListener("click", close); head.appendChild(x);
+    var x = el("button", "fvchat-x"); x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>'; x.type = "button"; x.setAttribute("aria-label", "Fechar"); x.addEventListener("click", close); head.appendChild(x);
     msgs = el("div", "fvchat-msgs"); msgs.setAttribute("aria-live", "polite");
     chipsEl = el("div", "fvchat-chips");
     var form = el("form", "fvchat-form");
