@@ -171,6 +171,11 @@ function safeFile(urlPath) {
 
 const server = http.createServer(async (req, res) => {
   try {
+    const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(":")[0].toLowerCase();
+    if (host.startsWith("www.")) {
+      res.writeHead(301, { Location: "https://" + host.slice(4) + req.url, "Cache-Control": "public, max-age=3600" });
+      return res.end();
+    }
     const url = new URL(req.url, "http://localhost");
 
     if (req.method === "POST" && url.pathname === "/api/checkout") {
