@@ -55,6 +55,7 @@ label.rot span{font-weight:600;color:var(--mut);font-size:12px}
 </style>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NQW23QWH');</script>
+<script src="/attribution.js" defer></script>
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NQW23QWH" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -158,7 +159,7 @@ let expiraEm = 0;
 
 function utm() {
   const q = new URLSearchParams(location.search);
-  const out = {};
+  const out = window.fcAttribution ? { ...window.fcAttribution.get() } : {};
   for (const k of ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","sck"]) {
     const v = q.get(k);
     if (v) out[k] = v;
