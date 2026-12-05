@@ -410,3 +410,11 @@ footer a[href^=mailto],details p a[href^=mailto]{display:inline-block;padding:10
 
 /* telas bem estreitas (320px): botão e título cabem sem quebrar */
 @media(max-width:350px){.btn{font-size:17px;padding-left:14px;padding-right:14px}.vslsec h1{font-size:31px}.mk{-webkit-box-decoration-break:clone;box-decoration-break:clone}}
+
+/* botão fixo de compra (só celular/tablet) */
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(246,244,238,.97) 70%,rgba(246,244,238,0));transform:translateY(110%);transition:transform .28s ease;pointer-events:none}
+.sticky-cta.show{transform:none;pointer-events:auto}
+.sticky-cta .btn{min-height:56px;padding-top:10px;padding-bottom:10px;font-size:18px;animation:none}
+.sticky-cta .btn small{font-size:12px}
+body.has-sticky footer{padding-bottom:96px}
+@media(min-width:880px){.sticky-cta{display:none}}

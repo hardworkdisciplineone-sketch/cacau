@@ -61,6 +61,25 @@
     else playAll();
   });
 
+  /* botão fixo: aparece depois do primeiro botão e some quando outro botão de compra está na tela */
+  var sticky=d.getElementById('stickycta');
+  if(sticky&&hasIO){
+    var main=$$('main .btn'),seen={},passed=false;
+    var upd=function(){
+      var vis=false;for(var k in seen)if(seen[k])vis=true;
+      var on=passed&&!vis;
+      sticky.classList.toggle('show',on);
+      sticky.setAttribute('aria-hidden',on?'false':'true');
+      sticky.querySelector('a').tabIndex=on?0:-1;
+    };
+    var sio=new IntersectionObserver(function(es){
+      es.forEach(function(e){seen[main.indexOf(e.target)]=e.isIntersecting;if(!e.isIntersecting&&e.boundingClientRect.top<0)passed=true});
+      upd();
+    },{threshold:.01});
+    main.forEach(function(b){sio.observe(b)});
+    d.body.classList.add('has-sticky');
+  }
+
   /* lightbox dos prints */
   var lb=d.getElementById('lb'),lbi=lb.querySelector('img');
   d.addEventListener('click',function(e){
