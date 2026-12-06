@@ -20,23 +20,16 @@ p{font-weight:600;color:var(--ink2)}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NQW23QWH" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <main>
   <h1>Compra confirmada!</h1>
-  <p>Sua Fábrica de Vídeos IA está garantida. Chama a gente no WhatsApp que liberamos seu acesso agora.</p>
-  <a class="btn wpp" id="wpp" href="https://wa.me/5519989130292" rel="noopener">Receber meu acesso no WhatsApp<small id="wppauto">abrindo o WhatsApp em 3s…</small></a>
+  <p>Sua Fábrica de Vídeos IA está garantida. Toca no botão abaixo pra solicitar seu acesso pelo WhatsApp.</p>
+  <a class="btn wpp" id="wpp" href="https://wa.me/5519989130292" rel="noopener">Solicitar meu acesso no WhatsApp</a>
 </main>
 <script>
 (function(){
-  var msg = "Oi! Acabei de comprar a Fábrica de Vídeos IA e quero receber meu acesso.";
+  var msg = "Oi! Acabei de comprar a Fábrica de Vídeos IA e quero solicitar meu acesso.";
   var link = "https://wa.me/5519989130292?text=" + encodeURIComponent(msg);
-  var a = document.getElementById("wpp"), lab = document.getElementById("wppauto"), n = 3;
+  var a = document.getElementById("wpp");
   a.href = link;
   a.addEventListener("click", function(){ (window.dataLayer = window.dataLayer || []).push({ event: "wpp_acesso_click" }); });
-  var t = setInterval(function(){
-    n--;
-    if (n > 0) { lab.textContent = "abrindo o WhatsApp em " + n + "s…"; return; }
-    clearInterval(t);
-    lab.textContent = "se não abriu, toca no botão";
-    location.href = link;
-  }, 1000);
 })();
 </script>
 </body>

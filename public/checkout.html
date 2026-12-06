@@ -120,7 +120,7 @@ label.rot span{font-weight:600;color:var(--mut);font-size:12px}
       <input class="campo" id="codigo" readonly>
       <button class="copiar" id="copiar" type="button">Copiar</button>
     </div>
-    <p class="seguro">Abre o app do banco, escolhe Pix e cola o código. Assim que o pagamento cair, você é levado pro nosso WhatsApp pra receber o acesso.</p>
+    <p class="seguro">Abre o app do banco, escolhe Pix e cola o código. Assim que o pagamento cair, aparece o botão pra solicitar seu acesso no WhatsApp.</p>
   </section>
 
   <section id="expirado" class="pixbox caixa" style="margin-top:22px">
@@ -132,8 +132,8 @@ label.rot span{font-weight:600;color:var(--mut);font-size:12px}
   <section id="pago" class="okbox caixa" style="margin-top:22px">
     <span class="selo">pago</span>
     <h2 style="font-size:32px;margin-top:12px">Pagamento aprovado</h2>
-    <p style="margin-top:8px;font-weight:600">Sua Fábrica de Vídeos IA já está garantida. Agora é só chamar a gente no WhatsApp que liberamos seu acesso.</p>
-    <a class="btn wpp" id="wpp" href="https://wa.me/5519989130292" target="_blank" rel="noopener">Receber meu acesso no WhatsApp<small id="wppauto">abrindo o WhatsApp em 3s…</small></a>
+    <p style="margin-top:8px;font-weight:600">Sua Fábrica de Vídeos IA já está garantida. Toca no botão abaixo pra solicitar seu acesso pelo WhatsApp.</p>
+    <a class="btn wpp" id="wpp" href="https://wa.me/5519989130292" target="_blank" rel="noopener">Solicitar meu acesso no WhatsApp</a>
   </section>
 
   <p class="seguro">Pagamento processado pela Cakto. Compra segura, com 7 dias de garantia.</p>
@@ -237,21 +237,12 @@ function fmt(ms) {
 const WPP = "5519989130292";
 function irProWhats(pedido) {
   const d = dados();
-  const msg = "Oi! Acabei de comprar a Fábrica de Vídeos IA e quero receber meu acesso." +
+  const msg = "Oi! Acabei de pagar a Fábrica de Vídeos IA e quero solicitar meu acesso." +
     (d.nome ? "\nNome: " + d.nome : "") + (d.email ? "\nE-mail: " + d.email : "") + (pedido ? "\nPedido: " + pedido : "");
   const link = "https://wa.me/" + WPP + "?text=" + encodeURIComponent(msg);
   const a = document.getElementById("wpp");
   a.href = link;
   a.addEventListener("click", () => { (window.dataLayer = window.dataLayer || []).push({ event: "wpp_acesso_click" }); });
-  let n = 3;
-  const lab = document.getElementById("wppauto");
-  const t = setInterval(() => {
-    n--;
-    if (n > 0) { lab.textContent = "abrindo o WhatsApp em " + n + "s…"; return; }
-    clearInterval(t);
-    lab.textContent = "se não abriu, toca no botão";
-    location.href = link;
-  }, 1000);
 }
 
 function startTimers(pedido) {
