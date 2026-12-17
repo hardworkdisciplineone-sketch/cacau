@@ -45,7 +45,7 @@
       a: "Você tem 7 dias de garantia. Pediu, recebe 100% do valor de volta, sem burocracia.", cta: true },
     { id: "pagamento", q: "Como funciona o pagamento?",
       k: ["pix", "cartao", "boleto", "pagamento", "parcelar", "parcelado", "cakto", "seguro", "confiavel", "golpe", "como compro", "como pago", "forma de pagamento"],
-      a: "Pagamento único de " + PRECO + ", no Pix ou no cartão. Assim que paga, você é levado pro nosso WhatsApp e recebe o acesso. Sem mensalidade.", cta: true },
+      a: "Pagamento único de " + PRECO + ", processado pela Cakto, no Pix ou no cartão. Assim que paga, você é levado pro nosso WhatsApp e recebe o acesso. Sem mensalidade.", cta: true },
     { id: "acesso", q: "Quando recebo o acesso?",
       k: ["acesso", "receber", "recebo", "chegou", "liberado", "liberacao", "area de membros", "onde entro", "login", "senha"],
       a: "Na hora. Assim que o pagamento é confirmado, você é levado pro nosso WhatsApp e a gente libera seu acesso." },
