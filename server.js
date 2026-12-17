@@ -211,23 +211,26 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
+      let xpagFalhou = false;
       if (xpag.ativo()) {
         try {
           const r = await xpag.criarPix({ nome, cpf });
           if (!r.ok) {
-            console.error("xpag_pix_error", r.status, r.erro, JSON.stringify(r.data).slice(0, 300));
-            return json(res, 502, { erro: "Não rolou gerar o Pix. Tenta de novo." });
+            console.error("xpag_pix_error", r.status, r.erro, JSON.stringify(r.data).slice(0, 300), "-> usando Cakto");
+            xpagFalhou = true;
           }
+          if (!xpagFalhou) {
           const qrImage = r.imagem || await QRCode.toDataURL(r.codigo, { margin: 1, width: 280, errorCorrectionLevel: "M" });
           console.log("xpag_pix_ok", r.pedido, r.externo, utm.utm_campaign || "", utm.utm_content || "");
           const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
           utmify.pixGerado({ pedido: r.pedido, valor: r.valor, nome, email, phone, cpf, ip, utm });
           return json(res, 200, { pedido: r.pedido, status: "aguardando", valor: r.valor, qrCode: r.codigo, qrImage, expiraEm: r.expiraEm });
+          }
         } catch (err) {
-          console.error("xpag_checkout_fail", err.message);
-          return json(res, 502, { erro: "Não rolou gerar o Pix. Tenta de novo." });
+          console.error("xpag_checkout_fail", err.message, "-> usando Cakto");
         }
       }
+      // sem XPag, ou XPag recusou: gera pela Cakto
 
       try {
         const result = await createPix({
