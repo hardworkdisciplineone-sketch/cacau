@@ -78,3 +78,5 @@ textarea.m-campo{min-height:220px;font-size:14px;line-height:1.45;resize:vertica
 .m-video:has(.m-video-off) .m-video-off b{font-size:16px}
 /* computador: coluna um pouco mais larga e títulos maiores */
 @media (min-width:900px){.m-wrap{width:min(100% - 48px,680px)}.m-hello h1{font-size:44px}.m-card{padding:24px 26px}.m-card h2{font-size:30px}}
+
+.m-codigo{margin:6px auto 0;max-width:320px;text-align:center;font-family:var(--disp);font-weight:800;font-size:clamp(36px,11vw,48px);letter-spacing:.12em;background:var(--mark);border:2.5px dashed var(--ink);border-radius:14px;padding:10px 8px;user-select:all}
