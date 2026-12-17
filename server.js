@@ -6,6 +6,7 @@ const zlib = require("zlib");
 const QRCode = require("qrcode");
 const members = require("./members");
 const xpag = require("./xpag");
+const utmify = require("./utmify");
 
 const ROOT = path.join(__dirname, "public");
 const PORT = Number(process.env.PORT || 8080);
@@ -219,6 +220,8 @@ const server = http.createServer(async (req, res) => {
           }
           const qrImage = r.imagem || await QRCode.toDataURL(r.codigo, { margin: 1, width: 280, errorCorrectionLevel: "M" });
           console.log("xpag_pix_ok", r.pedido, r.externo, utm.utm_campaign || "", utm.utm_content || "");
+          const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+          utmify.pixGerado({ pedido: r.pedido, valor: r.valor, nome, email, phone, cpf, ip, utm });
           return json(res, 200, { pedido: r.pedido, status: "aguardando", valor: r.valor, qrCode: r.codigo, qrImage, expiraEm: r.expiraEm });
         } catch (err) {
           console.error("xpag_checkout_fail", err.message);
@@ -272,6 +275,7 @@ const server = http.createServer(async (req, res) => {
       let ev = {};
       try { ev = JSON.parse(raw || "{}"); } catch {}
       console.log("xpag_webhook", ev.type, ev.status, ev.transaction_id || ev.request_number || "", ev.external_id || "", ev.e2e || "");
+      if (ev.type === "cashin" && (ev.status === "confirmed" || ev.status === "completed") && ev.transaction_id) utmify.pixPago(ev.transaction_id);
       return json(res, 200, { ok: true });
     }
 
@@ -280,7 +284,7 @@ const server = http.createServer(async (req, res) => {
       if (xpag.ativo() && !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(statusMatch[1])) { // id da Cakto é UUID; o resto é XPag
         try {
           const r = await xpag.consultar(statusMatch[1]);
-          if (r.status === "pago") console.log("xpag_pago", statusMatch[1]);
+          if (r.status === "pago") { console.log("xpag_pago", statusMatch[1]); utmify.pixPago(statusMatch[1]); }
           return json(res, r.status === "aguardando" && r.erro ? 502 : 200, { status: r.status, pedido: statusMatch[1] });
         } catch (err) {
           console.error("xpag_status_fail", err.message);
