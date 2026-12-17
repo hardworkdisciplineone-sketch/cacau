@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const zlib = require("zlib");
 const QRCode = require("qrcode");
 const members = require("./members");
+const xpag = require("./xpag");
 
 const ROOT = path.join(__dirname, "public");
 const PORT = Number(process.env.PORT || 8080);
@@ -209,6 +210,22 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
+      if (xpag.ativo()) {
+        try {
+          const r = await xpag.criarPix({ nome, cpf });
+          if (!r.ok) {
+            console.error("xpag_pix_error", r.status, r.erro, JSON.stringify(r.data).slice(0, 300));
+            return json(res, 502, { erro: "Não rolou gerar o Pix. Tenta de novo." });
+          }
+          const qrImage = r.imagem || await QRCode.toDataURL(r.codigo, { margin: 1, width: 280, errorCorrectionLevel: "M" });
+          console.log("xpag_pix_ok", r.pedido, r.externo, utm.utm_campaign || "", utm.utm_content || "");
+          return json(res, 200, { pedido: r.pedido, status: "aguardando", valor: r.valor, qrCode: r.codigo, qrImage, expiraEm: r.expiraEm });
+        } catch (err) {
+          console.error("xpag_checkout_fail", err.message);
+          return json(res, 502, { erro: "Não rolou gerar o Pix. Tenta de novo." });
+        }
+      }
+
       try {
         const result = await createPix({
           nome,
@@ -245,8 +262,31 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (req.method === "POST" && url.pathname === "/api/xpag/webhook") {
+      let raw = "";
+      try { raw = await readBody(req); } catch { return json(res, 413, { ok: false }); }
+      if (!xpag.assinaturaOk(raw, req.headers["x-webhook-signature"])) {
+        console.error("xpag_webhook_assinatura_invalida");
+        return json(res, 401, { ok: false });
+      }
+      let ev = {};
+      try { ev = JSON.parse(raw || "{}"); } catch {}
+      console.log("xpag_webhook", ev.type, ev.status, ev.transaction_id || ev.request_number || "", ev.external_id || "", ev.e2e || "");
+      return json(res, 200, { ok: true });
+    }
+
     const statusMatch = url.pathname.match(/^\/api\/checkout\/([A-Za-z0-9_-]+)$/);
     if (req.method === "GET" && statusMatch) {
+      if (xpag.ativo() && !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(statusMatch[1])) { // id da Cakto é UUID; o resto é XPag
+        try {
+          const r = await xpag.consultar(statusMatch[1]);
+          if (r.status === "pago") console.log("xpag_pago", statusMatch[1]);
+          return json(res, r.status === "aguardando" && r.erro ? 502 : 200, { status: r.status, pedido: statusMatch[1] });
+        } catch (err) {
+          console.error("xpag_status_fail", err.message);
+          return json(res, 502, { status: "aguardando" });
+        }
+      }
       try {
         const result = await getOrder(statusMatch[1]);
         if (result.status === 404) return json(res, 404, { status: "falhou" });
