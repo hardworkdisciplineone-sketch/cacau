@@ -28,7 +28,7 @@ async function mandar(p, status) {
     createdAt: dataUtc(p.t),
     approvedDate: status === "paid" ? dataUtc(p.pagoEm || Date.now()) : null,
     refundedAt: null,
-    customer: { name: p.nome, email: p.email, phone: p.phone || null, document: p.cpf || null, country: "BR", ip: p.ip || "0.0.0.0" },
+    customer: { name: p.nome, email: p.email, phone: p.phone || null, document: p.cpf || null, country: "BR", ip: p.ip || null },
     products: [{ id: "fabrica-de-videos-ia", name: "Fábrica de Vídeos IA", planId: null, planName: null, quantity: 1, priceInCents: centavos }],
     trackingParameters: {
       src: p.utm.src || null, sck: p.utm.sck || null,
