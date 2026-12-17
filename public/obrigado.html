@@ -20,8 +20,9 @@ p{font-weight:600;color:var(--ink2)}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NQW23QWH" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <main>
   <h1>Compra confirmada!</h1>
-  <p>Sua Fábrica de Vídeos IA está garantida. Toca no botão abaixo pra solicitar seu acesso pelo WhatsApp.</p>
-  <a class="btn wpp" id="wpp" href="https://wa.me/5519989130292" rel="noopener">Solicitar meu acesso no WhatsApp</a>
+  <p>Sua Fábrica de Vídeos IA está garantida. Abrindo sua área de membros… <span id="conta">5</span></p>
+  <a class="btn" href="/membros" style="margin-top:22px">Abrir minha área de membros</a>
+  <a class="btn wpp" id="wpp" href="https://wa.me/5519989130292" rel="noopener">Suporte no WhatsApp</a>
 </main>
 <script>
 (function(){
@@ -30,6 +31,8 @@ p{font-weight:600;color:var(--ink2)}
   var a = document.getElementById("wpp");
   a.href = link;
   a.addEventListener("click", function(){ (window.dataLayer = window.dataLayer || []).push({ event: "wpp_acesso_click" }); });
+  var n = 5, c = document.getElementById("conta");
+  var t = setInterval(function(){ n--; if (c) c.textContent = n; if (n <= 0) { clearInterval(t); location.href = "/membros"; } }, 1000);
 })();
 </script>
 </body>

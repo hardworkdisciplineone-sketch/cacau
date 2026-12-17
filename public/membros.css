@@ -58,3 +58,8 @@ textarea.m-campo{min-height:220px;font-size:14px;line-height:1.45;resize:vertica
 .m-tabs .m-chip{padding:12px;font-size:15px;font-weight:800}
 .m-aba[hidden]{display:none}
 #frase-instalar{font-size:15px;line-height:1.45}
+
+.m-suporte{display:block;text-decoration:none;text-align:center;background:#25D366;color:#0B2E14;border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);padding:14px 12px;margin-top:16px}
+.m-suporte span{display:block;font-weight:700;font-size:14px}
+.m-suporte strong{display:block;font-size:clamp(28px,8vw,40px);line-height:1.1;margin-top:4px;letter-spacing:.5px}
+.m-suporte-num{font-size:clamp(26px,7vw,36px);font-weight:800;margin:10px 0 0}
