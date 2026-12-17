@@ -63,3 +63,18 @@ textarea.m-campo{min-height:220px;font-size:14px;line-height:1.45;resize:vertica
 .m-suporte span{display:block;font-weight:700;font-size:14px}
 .m-suporte strong{display:block;font-size:clamp(28px,8vw,40px);line-height:1.1;margin-top:4px;letter-spacing:.5px}
 .m-suporte-num{font-size:clamp(26px,7vw,36px);font-weight:800;margin:10px 0 0}
+/* botões pulsando pra ficar claro que é pra clicar */
+@keyframes m-pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes m-anel{0%{box-shadow:4px 4px 0 var(--ink),0 0 0 0 rgba(255,74,28,.55)}70%{box-shadow:4px 4px 0 var(--ink),0 0 0 14px rgba(255,74,28,0)}100%{box-shadow:4px 4px 0 var(--ink),0 0 0 0 rgba(255,74,28,0)}}
+@keyframes m-anel-verde{0%{box-shadow:5px 5px 0 var(--ink),0 0 0 0 rgba(37,211,102,.6)}70%{box-shadow:5px 5px 0 var(--ink),0 0 0 14px rgba(37,211,102,0)}100%{box-shadow:5px 5px 0 var(--ink),0 0 0 0 rgba(37,211,102,0)}}
+.m-btn,.m-suporte{animation:m-pulso 1.8s ease-in-out infinite}
+.m-btn:not(.alt):not(.wpp){animation:m-pulso 1.8s ease-in-out infinite,m-anel 1.8s ease-out infinite}
+.m-btn.wpp,.m-suporte{animation:m-pulso 1.8s ease-in-out infinite,m-anel-verde 1.8s ease-out infinite}
+.m-btn:hover,.m-suporte:hover{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.m-btn,.m-suporte{animation:none!important}}
+/* enquanto a aula não chega, o espaço do vídeo fica baixinho em vez de um quadrado preto enorme */
+.m-video:has(.m-video-off){aspect-ratio:auto;height:76px;max-width:none;background:#2a2622}
+.m-video:has(.m-video-off) .m-video-off{flex-direction:row;gap:10px}
+.m-video:has(.m-video-off) .m-video-off b{font-size:16px}
+/* computador: coluna um pouco mais larga e títulos maiores */
+@media (min-width:900px){.m-wrap{width:min(100% - 48px,680px)}.m-hello h1{font-size:44px}.m-card{padding:24px 26px}.m-card h2{font-size:30px}}
