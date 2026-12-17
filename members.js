@@ -1,7 +1,7 @@
 /* Área de membros: acesso por link assinado (sem banco de dados).
    - /admin            painel pra gerar o link de acesso de cada cliente (protegido por ADMIN_KEY)
    - /acesso?t=TOKEN   valida o link, grava o cookie e manda pra /membros
-   - /membros          área de membros (só com cookie válido)
+   - /membros          área de membros (aberta: qualquer pessoa com o link; o cookie só traz o nome)
    - /sair             apaga o cookie
    Variáveis: MEMBER_SECRET (assina os links), ADMIN_KEY (senha do painel),
    MUSE_INVITE (seu link de convite), REVOKED (ids ou e-mails bloqueados, separados por vírgula). */
@@ -74,19 +74,19 @@ async function handle(req, res, url) {
 
   if (p === "/acesso") {
     const tok = url.searchParams.get("t") || "";
-    if (!readToken(tok)) return redirect(res, "/entrar?erro=1");
+    if (!readToken(tok)) return redirect(res, "/membros");
     const flags = "Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax" + (isHttps(req) ? "; Secure" : "");
     return redirect(res, "/membros", { "Set-Cookie": COOKIE + "=" + encodeURIComponent(tok) + "; " + flags });
   }
 
   if (p === "/sair") {
-    return redirect(res, "/entrar", { "Set-Cookie": COOKIE + "=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax" });
+    return redirect(res, "/membros", { "Set-Cookie": COOKIE + "=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax" });
   }
 
   if (p === "/membros") {
+    // acesso aberto: qualquer pessoa com o link entra; se tiver o cookie do link assinado, usa o nome
     const user = readToken(cookieOf(req, COOKIE));
-    if (!user) return redirect(res, "/entrar");
-    const nome = String(user.n || "").trim().split(/\s+/)[0] || "";
+    const nome = String((user && user.n) || "").trim().split(/\s+/)[0] || "";
     const html = fs.readFileSync(path.join(PRIVATE, "membros.html"), "utf8")
       .replaceAll("{{NOME}}", esc(nome))
       .replaceAll("{{MUSE_INVITE}}", esc(MUSE_INVITE));
@@ -94,7 +94,7 @@ async function handle(req, res, url) {
   }
 
   if (p === "/entrar") {
-    return out(res, 200, fs.readFileSync(path.join(PRIVATE, "entrar.html"), "utf8"), HTML);
+    return redirect(res, "/membros");
   }
 
   if (p === "/admin") {

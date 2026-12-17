@@ -16,28 +16,39 @@
 
 <header class="top"><div class="m-wrap m-top">
   <a class="logo" href="/membros" aria-label="Fábrica de Vídeos IA"><img src="/assets/logo.svg" alt="" width="34" height="34">Fábrica de Vídeos <b>IA</b></a>
-  <a class="m-link" href="/sair">Sair</a>
 </div></header>
 
 <main class="m-wrap m-main">
   <section class="m-hello">
     <span class="m-tag">área de membros</span>
     <h1>Oi{{NOME_VIRGULA}} bora fazer seu primeiro vídeo?</h1>
-    <p style="font-weight:600;color:var(--ink2)">São 3 passos, todos pelo celular. Faz na ordem que em poucos minutos você tem um vídeo pronto pra postar.</p>
+    <p style="font-weight:600;color:var(--ink2)">São 4 passos, todos pelo celular. Faz na ordem que em poucos minutos você tem um vídeo pronto pra postar.</p>
   </section>
 
   <nav class="m-nav" aria-label="Seções">
+    <a href="#inicio">Comece aqui</a>
     <a href="#comecar">1 · Ativar a IA</a>
-    <a href="#fabrica">2 · Fábrica</a>
-    <a href="#curso">3 · Curso</a>
+    <a href="#instalar">2 · Instalar</a>
+    <a href="#fabrica">3 · 1º vídeo</a>
+    <a href="#curso">4 · Curso</a>
+    <a href="#materiais">Materiais</a>
     <a href="#suporte">Suporte</a>
   </nav>
+
+  <!-- COMECE AQUI -->
+  <section class="m-card" id="inicio">
+    <span class="m-tag">comece aqui</span>
+    <h2 style="margin-top:10px">Assista antes de tudo</h2>
+    <p>Um vídeo rapidinho mostrando o caminho inteiro, do zero até o vídeo pronto no seu celular.</p>
+    <div class="m-video" data-video="boasvindas"></div>
+  </section>
 
   <!-- PASSO 1 -->
   <section class="m-card" id="comecar">
     <span class="m-tag">passo 1</span>
     <h2 style="margin-top:10px">Ative sua IA com 1 bilhão de tokens</h2>
     <p>Os vídeos são feitos pela <b>Muse</b>, a IA da Meta. Criando sua conta pelo nosso convite, você entra com <b>1 bilhão de tokens de bônus</b>. Dá pra fazer muito vídeo sem pagar nada.</p>
+    <div class="m-video" data-video="aula1"></div>
     <ol class="m-steps">
       <li><span class="n">1</span><span>Toca no botão abaixo. <b>Tem que ser por ele</b>, senão o bônus não entra.</span></li>
       <li><span class="n">2</span><span>Coloca seu <b>número de celular ou e-mail</b> e confirma o código que chegar.</span></li>
@@ -48,10 +59,51 @@
   </section>
 
   <!-- PASSO 2 -->
-  <section class="m-card" id="fabrica">
+  <section class="m-card" id="instalar">
     <span class="m-tag">passo 2</span>
-    <h2 style="margin-top:10px">Fábrica: monte o pedido do vídeo</h2>
-    <p>Escolhe o estilo, o tema e o idioma. A Fábrica escreve o pedido completo: roteiro, voz, edição, capa, título, legenda e hashtags. Você só copia e cola na Muse.</p>
+    <h2 style="margin-top:10px">Instale o Diretor de Vídeo na sua Muse</h2>
+    <p>É o arquivo que ensina a Muse a fazer novela, dorama, terror e mais 19 estilos com os <b>mesmos personagens do começo ao fim</b> e as cenas emendando uma na outra. Você instala <b>uma vez só</b>.</p>
+
+    <div class="m-tabs" role="tablist">
+      <button type="button" class="m-chip" data-aba="cel" aria-pressed="true">📱 No celular</button>
+      <button type="button" class="m-chip" data-aba="pc" aria-pressed="false">💻 No computador</button>
+    </div>
+
+    <div class="m-aba" id="aba-cel">
+      <div class="m-video vertical" data-video="instalar_celular"></div>
+      <ol class="m-steps">
+        <li><span class="n">1</span><span>Toca em <b>Baixar o arquivo</b> aqui embaixo. Se você recebeu o arquivo no WhatsApp, pode usar ele direto.</span></li>
+        <li><span class="n">2</span><span><b>Segura o dedo</b> em cima do arquivo até abrir o menu e toca em <b>Compartilhar</b>.</span></li>
+        <li><span class="n">3</span><span>Escolhe o app da <b>Muse</b>. Não apareceu? Toca em <b>Mais</b> no fim da lista.</span></li>
+        <li><span class="n">4</span><span>Vai abrir o chat da Muse com o arquivo. <b>Cola a frase</b> que você copiou aqui embaixo e manda.</span></li>
+        <li><span class="n">5</span><span>Espera ela responder que instalou. <b>Pronto!</b></span></li>
+      </ol>
+    </div>
+
+    <div class="m-aba" id="aba-pc" hidden>
+      <div class="m-video" data-video="instalar_pc"></div>
+      <ol class="m-steps">
+        <li><span class="n">1</span><span>Clica em <b>Baixar o arquivo</b> aqui embaixo. Ele vai pra sua pasta Downloads.</span></li>
+        <li><span class="n">2</span><span>Abre <b>muse.ai</b> e entra na sua conta.</span></li>
+        <li><span class="n">3</span><span><b>Arrasta o arquivo</b> pra dentro do chat (ou clica no clipe 📎 e escolhe o arquivo).</span></li>
+        <li><span class="n">4</span><span><b>Cola a frase</b> que você copiou aqui embaixo e manda.</span></li>
+        <li><span class="n">5</span><span>Espera ela responder que instalou. <b>Pronto!</b></span></li>
+      </ol>
+    </div>
+
+    <a class="m-btn" href="/downloads/diretor-de-video.zip" download>Baixar o arquivo<small>muse-diretor-de-video.zip · instala 1 vez só</small></a>
+    <span class="m-rot">Frase pra mandar junto com o arquivo</span>
+    <div class="m-box" id="frase-instalar">Instala esta skill. Descompacta o zip, lê o arquivo INSTALAR.md que está dentro da pasta diretor-de-video e segue o que ele manda. No final me confirma o que foi instalado.</div>
+    <button class="m-btn alt" type="button" data-copiar="#frase-instalar" data-msg="Frase copiada ✓ agora cola na Muse">Copiar frase</button>
+    <p class="m-aviso">A Muse tem que receber o <b>arquivo e a frase na mesma mensagem</b>. Se ela responder outra coisa, manda de novo os dois juntos.</p>
+  </section>
+
+  <!-- PASSO 3 -->
+  <section class="m-card" id="fabrica">
+    <span class="m-tag">passo 3</span>
+    <h2 style="margin-top:10px">Seu primeiro vídeo</h2>
+    <p>Escolhe o estilo, o tema e o idioma. A Fábrica escreve o pedido completo pra você. Você só copia, cola na Muse e manda.</p>
+    <div class="m-video" data-video="primeiro_video"></div>
 
     <span class="m-rot">Estilo do vídeo</span>
     <div class="m-chips" id="estilos" role="group" aria-label="Estilo do vídeo"></div>
@@ -88,14 +140,22 @@
     <textarea class="m-campo" id="pedido" readonly></textarea>
     <button class="m-btn" type="button" id="copiar">Copiar pedido<small>depois cola na Muse e manda</small></button>
     <a class="m-btn alt" href="https://muse.ai/" target="_blank" rel="noopener">Abrir a Muse</a>
-    <p class="m-aviso">Dica: quando o vídeo chegar, pede ajustes na mesma conversa: “deixa a legenda maior”, “troca a voz por uma feminina”, “faz a parte 2”.</p>
+    <span class="m-rot">O que responder pra Muse</span>
+    <ol class="m-steps">
+      <li><span class="n">1</span><span>Ela mostra a proposta e pergunta <b>“Posso gerar?”</b>. Responde <b>sim</b>.</span></li>
+      <li><span class="n">2</span><span>Ela cria os personagens e o cenário. Responde <b>pode seguir</b>.</span></li>
+      <li><span class="n">3</span><span>A cada 6 cenas ela para e pergunta se pode gerar o próximo lote. Responde <b>sim</b>.</span></li>
+      <li><span class="n">4</span><span>No fim ela junta tudo e te entrega o <b>vídeo pronto pra baixar</b>.</span></li>
+    </ol>
+    <p class="m-aviso">Dica: quando o vídeo chegar, pede ajustes na mesma conversa: “a blusa da Camila mudou de cor na cena 4, refaz essa cena”, “troca a voz por uma feminina”, “faz o próximo episódio”.</p>
   </section>
 
   <!-- PASSO 3 -->
   <section class="m-card m-acc" id="curso">
-    <span class="m-tag">passo 3</span>
+    <span class="m-tag">passo 4</span>
     <h2 style="margin-top:10px">Curso: do primeiro vídeo à monetização</h2>
-    <p style="margin-bottom:6px">Aulas curtas, direto ao ponto. Abre uma por vez.</p>
+    <p style="margin-bottom:6px">Assiste a aula e depois abre os tópicos um por vez.</p>
+    <div class="m-video" data-video="monetizar"></div>
 
     <details>
       <summary>1. Como a Fábrica funciona</summary>
@@ -109,7 +169,7 @@
       <summary>2. Seu primeiro vídeo, passo a passo</summary>
       <div class="body">
         <ol>
-          <li>Faz o <b>Passo 1</b> (conta na Muse com bônus).</li>
+          <li>Faz o <b>Passo 1</b> (conta na Muse com bônus) e o <b>Passo 2</b> (instalar o Diretor de Vídeo).</li>
           <li>Na <b>Fábrica</b>, escolhe um estilo. Pra começar, <b>Novela de fruta</b> ou <b>Terror</b> são os mais fáceis de viralizar.</li>
           <li>Toca em <b>Copiar pedido</b>.</li>
           <li>Abre a Muse (app ou WhatsApp), cola e manda.</li>
@@ -190,6 +250,13 @@
     </details>
   </section>
 
+  <section class="m-card" id="materiais">
+    <h2>Materiais pra baixar</h2>
+    <p>Tudo que você precisa num lugar só.</p>
+    <a class="m-btn alt" href="/downloads/diretor-de-video.zip" download>📦 Diretor de Vídeo pra Muse<small>o arquivo do Passo 2</small></a>
+    <a class="m-btn alt" href="#fabrica">💡 Fábrica de pedidos<small>monta o pedido de qualquer estilo em 1 toque</small></a>
+  </section>
+
   <section class="m-card" id="suporte">
     <h2>Travou em alguma parte?</h2>
     <p>Chama a gente no WhatsApp. A ajuda vai até você postar o seu primeiro vídeo.</p>
@@ -257,7 +324,7 @@
     var t = tema.value.trim() || ("escolha você um tema que combine com o estilo e tenha grande chance de viralizar");
     var lang = idioma.value;
     pedido.value =
-      "Crie um vídeo completo, pronto pra postar, com estas especificações:\n\n" +
+      "Usa o Diretor de Vídeo. Crie um vídeo completo, pronto pra postar, com estas especificações:\n\n" +
       "ESTILO: " + atual.nome + " (" + atual.visual + ")\n" +
       "TEMA: " + t + "\n" +
       "DURAÇÃO: cerca de " + duracao.value + "\n" +
@@ -282,6 +349,45 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pedido.value).then(ok, function(){ pedido.select(); document.execCommand("copy"); ok(); });
     else { pedido.select(); document.execCommand("copy"); ok(); }
   });
+  // aulas em vídeo: coloque aqui o link do Google Drive de cada aula (compartilhado como "qualquer pessoa com o link")
+  var VIDEOS = {
+    boasvindas: "",
+    aula1: "",
+    instalar_celular: "",
+    instalar_pc: "",
+    primeiro_video: "",
+    monetizar: ""
+  };
+  [].forEach.call(document.querySelectorAll(".m-video"), function(el){
+    var url = VIDEOS[el.getAttribute("data-video")] || "", m = url.match(/\/d\/([A-Za-z0-9_-]{10,})/) || url.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+    if (m) {
+      var f = document.createElement("iframe");
+      f.src = "https://drive.google.com/file/d/" + m[1] + "/preview";
+      f.allow = "autoplay; fullscreen"; f.setAttribute("allowfullscreen", ""); f.loading = "lazy"; f.title = "Aula em vídeo";
+      el.appendChild(f);
+    } else {
+      el.innerHTML = '<div class="m-video-off"><b>▶ Aula em vídeo</b><span>chega aqui em breve</span></div>';
+    }
+  });
+
+  var abas = document.querySelectorAll("[data-aba]");
+  function abrirAba(id){
+    [].forEach.call(abas, function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-aba") === id ? "true" : "false"); });
+    document.getElementById("aba-cel").hidden = id !== "cel";
+    document.getElementById("aba-pc").hidden = id !== "pc";
+  }
+  [].forEach.call(abas, function(b){ b.addEventListener("click", function(){ abrirAba(b.getAttribute("data-aba")); }); });
+  if (!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) abrirAba("pc");
+
+  [].forEach.call(document.querySelectorAll("[data-copiar]"), function(b){
+    b.addEventListener("click", function(){
+      var txt = document.querySelector(b.getAttribute("data-copiar")).innerText.trim(), msg = b.getAttribute("data-msg") || "Copiado ✓";
+      var ok = function(){ aviso(msg); };
+      var velho = function(){ var t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (e) {} t.remove(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, velho); else velho();
+    });
+  });
+
   document.getElementById("invite").addEventListener("click", function(){ (window.dataLayer = window.dataLayer || []).push({ event: "muse_convite_click" }); });
 })();
 </script>
