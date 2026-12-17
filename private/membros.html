@@ -22,7 +22,7 @@
   <section class="m-hello">
     <span class="m-tag">área de membros</span>
     <h1>Oi{{NOME_VIRGULA}} bora fazer seu primeiro vídeo?</h1>
-    <p style="font-weight:600;color:var(--ink2)">São 4 passos, todos pelo celular. Faz na ordem que em poucos minutos você tem um vídeo pronto pra postar.</p>
+    <p style="font-weight:600;color:var(--ink2)">São 4 passos, todos pelo celular. Segue o passo a passo aqui embaixo, na ordem, que em poucos minutos você tem um vídeo pronto pra postar.</p>
   </section>
 
   <a class="m-suporte" href="https://wa.me/5519989130292?text=Oi!%20Sou%20aluno%20da%20F%C3%A1brica%20de%20V%C3%ADdeos%20IA%20e%20preciso%20de%20ajuda." target="_blank" rel="noopener">
@@ -376,9 +376,22 @@
       f.allow = "autoplay; fullscreen"; f.setAttribute("allowfullscreen", ""); f.loading = "lazy"; f.title = "Aula em vídeo";
       el.appendChild(f);
     } else {
-      el.innerHTML = '<div class="m-video-off"><b>▶ Aula em vídeo</b><span>chega aqui em breve</span></div>';
+      // sem vídeo ainda: o texto fica em primeiro e o aviso da aula vai pro fim do bloco
+      el.innerHTML = '<div class="m-video-off"><b>🔒 Aula em vídeo</b><span>libera amanhã</span></div>';
+      var casa = el.closest(".m-aba") || el.closest(".m-card");
+      if (casa && casa.id !== "inicio") casa.appendChild(el);
     }
   });
+  // boas-vindas sem vídeo: o card desce pro fim (antes do suporte) e sai do menu
+  if (!VIDEOS.boasvindas) {
+    var ini = document.getElementById("inicio"), sup = document.getElementById("suporte");
+    if (ini && sup) {
+      ini.querySelector(".m-tag").textContent = "aulas em vídeo"; ini.querySelector("h2").textContent = "Aula de boas-vindas";
+      ini.querySelector("p").textContent = "Vídeo mostrando o caminho inteiro, do zero até o vídeo pronto. Enquanto não libera, segue o passo a passo em texto aqui em cima.";
+      sup.parentNode.insertBefore(ini, sup);
+      var lk = document.querySelector('.m-nav a[href="#inicio"]'); if (lk) lk.remove();
+    }
+  }
 
   var abas = document.querySelectorAll("[data-aba]");
   function abrirAba(id){
