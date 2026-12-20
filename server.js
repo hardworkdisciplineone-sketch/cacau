@@ -138,7 +138,7 @@ async function createPix(payload) {
         docType: "cpf",
         docNumber: payload.cpf,
       },
-      items: [{ offerId: OFFER_ID, quantity: 1, offerType: "main" }],
+      items: [{ offerId: payload.offerId || OFFER_ID, quantity: 1, offerType: "main" }],
       metadata: payload.utm || undefined,
     }),
   });
@@ -209,16 +209,22 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
+      // upsells: oferta própria na Cakto, sem UTM (não entra nas campanhas, o CPA fica só no produto principal)
+      const UPSELLS = { series: process.env.CAKTO_UPSELL_SERIES || "z527kyc", kit: process.env.CAKTO_UPSELL_KIT || "38orsoy" };
+      const upsell = UPSELLS[String(body.oferta || "")] ? String(body.oferta) : "";
+
       try {
         const result = await createPix({
+          offerId: upsell ? UPSELLS[upsell] : undefined,
           nome,
           email,
           phone,
           cpf,
           fingerprint,
           chave: body.chave,
-          utm: Object.keys(utm).length ? utm : undefined,
+          utm: !upsell && Object.keys(utm).length ? utm : undefined,
         });
+        if (upsell) console.log("upsell_pix", upsell, result.status, result.data && result.data.id);
         if (result.status !== 201 && result.status !== 200) {
           console.error("pix_error", result.status, JSON.stringify(result.data).slice(0, 500));
           return json(res, 502, { erro: "Não rolou gerar o Pix. Tenta de novo." });
@@ -270,6 +276,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/obrigado" || url.pathname === "/obrigado/") {
       filePath = path.join(ROOT, "obrigado.html");
     }
+    if (!path.extname(filePath) && !fs.existsSync(filePath) && fs.existsSync(filePath + ".html")) filePath += ".html";
     if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
       filePath = path.join(filePath, "index.html");
     }

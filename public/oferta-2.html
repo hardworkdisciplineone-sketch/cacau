@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Última etapa · Fábrica de Vídeos IA</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F4EE">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/membros.css">
+<style>
+.u-barra{background:var(--ink);color:#fff;text-align:center;font-weight:800;font-size:14px;padding:10px 12px}
+.u-barra b{color:var(--mark)}
+.u-prog{display:flex;gap:6px;margin:14px 0 4px}
+.u-prog i{flex:1;height:8px;border-radius:99px;background:var(--line);border:1.5px solid var(--ink)}
+.u-prog i.on{background:#25D366}
+.u-hero h1{font-family:var(--disp);font-size:34px;letter-spacing:-.035em;line-height:1.04;margin:10px 0 8px}
+.u-hero p{font-weight:600;color:var(--ink2);line-height:1.5}
+.u-preco{text-align:center;margin-top:14px}
+.u-preco s{font-weight:700;color:var(--mut)}
+.u-preco strong{display:block;font-family:var(--disp);font-size:52px;letter-spacing:-.03em;line-height:1}
+.u-preco small{font-weight:700;color:var(--mut)}
+.u-lista{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}
+.u-lista li{display:flex;gap:10px;font-weight:600;color:var(--ink2);line-height:1.45}
+.u-lista li::before{content:"✓";flex:0 0 26px;height:26px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:#25D366;color:#0B2E14;font-weight:900}
+.u-nao{display:block;text-align:center;margin:16px auto 0;font-weight:700;font-size:14px;color:var(--mut);text-decoration:underline}
+.u-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.u-chips span{font-size:12px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:700;font-size:13px;padding:5px 10px}
+.u-qr{display:block;width:220px;height:220px;margin:12px auto;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:8px}
+.u-code{display:flex;gap:8px;margin-top:8px}
+.u-code input{flex:1;min-width:0}
+.u-erro{color:#b42318;font-weight:800;text-align:center;margin-top:10px;min-height:1px}
+.u-gar{display:flex;gap:12px;align-items:center}
+.u-gar b{font-family:var(--disp);font-size:34px}
+</style>
+</head>
+<body>
+<div class="u-barra">✅ <b>Seu acesso já está garantido.</b> Antes de entrar, veja esta oferta que só aparece agora.</div>
+<main class="m-wrap m-main">
+  <div class="u-prog" aria-label="Etapa 3 de 3"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <p style="font-weight:700;font-size:13px;color:var(--mut)">Etapa 3 de 3 · última etapa antes da sua área de membros</p>
+
+  <section class="u-hero">
+    <span class="m-tag">último passo</span>
+    <h1>Seu perfil pronto pra crescer e monetizar</h1>
+    <p>Vídeo bom em perfil cru não vende. Com o <b>Kit Perfil que Monetiza</b> você copia o nome, a bio e as legendas que fazem as pessoas comentarem, e segue um plano de 30 dias, sem pensar.</p>
+    <button class="m-btn" type="button" data-sim>SIM! Quero por R$ 14,90<small>gera o Pix na hora, sem preencher nada</small></button>
+  </section>
+
+  <section class="m-card">
+    <h2>Kit Perfil que Monetiza</h2>
+    <ul class="u-lista">
+      <li><span><b>10 perfis prontos</b> (nome, @ e bio) pros temas que mais dão view.</span></li>
+      <li><span><b>100 legendas</b> que fazem a pessoa comentar e pedir a próxima parte, separadas por tema.</span></li>
+      <li><span><b>Hashtags prontas</b> por tema, pra colar no fim da legenda.</span></li>
+      <li><span><b>Plano de 30 dias</b>: o que postar em cada dia, e nos melhores horários.</span></li>
+      <li><span><b>Checklist de monetização</b> do Facebook, Instagram e TikTok, e os erros que derrubam a conta.</span></li>
+    </ul>
+    <div class="u-preco"><s>De R$ 47</s><strong>R$ 14,90</strong><small>pagamento único · só nesta página</small></div>
+    <button class="m-btn" type="button" data-sim>SIM! Quero por R$ 14,90<small>gera o Pix na hora, sem preencher nada</small></button>
+    <div class="u-erro" id="u-erro"></div>
+
+    <div id="u-form" hidden style="margin-top:14px">
+      <p style="font-weight:700">Confirma seus dados pra gerar o Pix:</p>
+      <label class="m-rot" for="u-nome">Nome completo</label><input class="m-campo" id="u-nome" autocomplete="name">
+      <label class="m-rot" for="u-email">E-mail</label><input class="m-campo" id="u-email" type="email" autocomplete="email">
+      <label class="m-rot" for="u-celular">WhatsApp</label><input class="m-campo" id="u-celular" type="tel" autocomplete="tel" placeholder="(11) 98765-4321">
+      <label class="m-rot" for="u-cpf">CPF</label><input class="m-campo" id="u-cpf" inputmode="numeric" placeholder="000.000.000-00">
+      <button class="m-btn" type="button" data-sim>Gerar Pix de R$ 14,90</button>
+    </div>
+
+    <div id="u-pix" hidden style="margin-top:16px;text-align:center">
+      <h2>Seu Pix tá pronto</h2>
+      <p id="u-timer" style="font-weight:700">O código vale por 30:00</p>
+      <img class="u-qr" id="u-qr" alt="QR Code do Pix">
+      <div class="u-code"><input class="m-campo" id="u-code" readonly aria-label="Pix copia e cola"><button class="m-btn alt" id="u-copiar" type="button" style="width:auto;margin:0;min-height:48px;animation:none">Copiar</button></div>
+      <p class="m-aviso">Abre o app do banco, escolhe Pix copia e cola e cola o código. Assim que cair, esta página avança sozinha.</p>
+    </div>
+    <div id="u-ok" hidden style="margin-top:16px;text-align:center">
+      <h2>Pagamento aprovado ✓</h2>
+      <p>Liberado! Te levando pro próximo passo…</p>
+    </div>
+  </section>
+
+  <section class="m-card">
+    <div class="u-gar"><b>7</b><p style="margin:0">dias de garantia. Não gostou, devolvemos seu dinheiro. Sem pergunta.</p></div>
+  </section>
+
+  <a class="u-nao" href="/membros">Não, obrigado. Quero ir pra minha área de membros.</a>
+</main>
+<script>window.UPSELL = { oferta: "kit", marca: "fv_extra_kit", depois: "/membros" };</script>
+<script src="/upsell.js"></script>
+</body>
+</html>

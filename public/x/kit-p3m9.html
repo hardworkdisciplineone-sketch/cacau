@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kit Perfil que Monetiza · Fábrica de Vídeos IA</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F4EE">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/membros.css">
+<style>
+.k-item{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-top:2px dashed var(--line);padding:10px 0}
+.k-item:first-child{border-top:none}
+.k-item span{font-weight:600;color:var(--ink2);line-height:1.45;white-space:pre-line}
+.k-cp{flex:0 0 auto;border:2px solid var(--ink);border-radius:10px;background:var(--mark);font:inherit;font-weight:800;font-size:13px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.k-perfil{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:12px;margin-top:10px}
+.k-perfil b{font-family:var(--disp);font-size:17px}
+.k-perfil small{display:block;color:var(--mut);font-weight:700}
+.k-cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.k-dia{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:8px;font-size:12.5px;font-weight:600;line-height:1.35}
+.k-dia b{display:block;font-family:var(--disp);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="m-wrap m-top">
+  <a class="logo" href="/membros" aria-label="Fábrica de Vídeos IA"><img src="/assets/logo.svg" alt="" width="34" height="34">Fábrica de Vídeos <b>IA</b></a>
+  <a class="m-link" href="/membros">Área de membros</a>
+</div></header>
+
+<main class="m-wrap m-main">
+  <section class="m-hello">
+    <span class="m-tag">seu extra</span>
+    <h1>Kit Perfil que Monetiza</h1>
+    <p style="font-weight:600;color:var(--ink2)">Tudo pronto pra você só copiar: perfil, bio, 100 legendas que fazem a pessoa comentar, hashtags, horários e o plano de 30 dias.</p>
+  </section>
+
+  <a class="m-suporte" href="https://wa.me/5519989130292?text=Oi!%20Comprei%20o%20Kit%20Perfil%20que%20Monetiza%20e%20preciso%20de%20ajuda." target="_blank" rel="noopener">
+    <span>Suporte no WhatsApp · travou? chama a gente</span>
+    <strong>(19) 98913-0292</strong>
+  </a>
+
+  <nav class="m-nav" aria-label="Seções">
+    <a href="#perfis">Perfis prontos</a><a href="#legendas">100 legendas</a><a href="#hashtags">Hashtags</a><a href="#plano">Plano 30 dias</a><a href="#checklist">Checklist</a>
+  </nav>
+
+  <section class="m-card" id="perfis"><h2>10 perfis prontos</h2><p>Escolhe o do seu tema. Copia o nome, o @ e a bio e cola no perfil novo.</p><div id="l-perfis"></div></section>
+  <section class="m-card" id="legendas"><h2>100 legendas que fazem comentar</h2><p>Toca em copiar e cola na legenda do vídeo.</p><div class="m-acc" id="l-legendas"></div></section>
+  <section class="m-card" id="hashtags"><h2>Hashtags por tema</h2><p>Cola no fim da legenda. No TikTok, usa só 4 ou 5.</p><div id="l-hash"></div></section>
+  <section class="m-card" id="plano"><h2>Plano de 30 dias</h2><p>Melhores horários pra postar:</p><ul id="l-horas" style="padding-left:20px;font-weight:700;margin-top:6px"></ul><div class="k-cal" id="l-cal"></div></section>
+  <section class="m-card" id="checklist"><h2>Checklist pra monetizar</h2><ol class="m-steps" id="l-check"></ol></section>
+</main>
+<div class="m-toast" id="toast" role="status"></div>
+
+<script src="/x/kit-dados.js"></script>
+<script>
+(function(){
+  var toast = document.getElementById("toast"), tt;
+  function aviso(m){ toast.textContent = m; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(function(){ toast.classList.remove("on"); }, 2000); }
+  function copiar(txt){
+    var ok = function(){ aviso("Copiado ✓"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, velho); else velho();
+    function velho(){ var t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (e) {} t.remove(); }
+  }
+  function linha(txt){
+    var d = document.createElement("div"); d.className = "k-item";
+    var s = document.createElement("span"); s.textContent = txt;
+    var b = document.createElement("button"); b.type = "button"; b.className = "k-cp"; b.textContent = "Copiar";
+    b.addEventListener("click", function(){ copiar(txt); });
+    d.appendChild(s); d.appendChild(b); return d;
+  }
+  var lp = document.getElementById("l-perfis");
+  KIT.perfis.forEach(function(p){
+    var c = document.createElement("div"); c.className = "k-perfil";
+    c.innerHTML = "<small></small><b></b>"; c.querySelector("small").textContent = p.nicho; c.querySelector("b").textContent = p.nome;
+    c.appendChild(linha(p.user)); c.appendChild(linha(p.bio)); lp.appendChild(c);
+  });
+  var ll = document.getElementById("l-legendas");
+  Object.keys(KIT.legendas).forEach(function(cat){
+    var d = document.createElement("details"), s = document.createElement("summary"), body = document.createElement("div");
+    s.textContent = cat + " (" + KIT.legendas[cat].length + ")"; body.className = "body";
+    KIT.legendas[cat].forEach(function(t){ body.appendChild(linha(t)); });
+    d.appendChild(s); d.appendChild(body); ll.appendChild(d);
+  });
+  var lh = document.getElementById("l-hash");
+  Object.keys(KIT.hashtags).forEach(function(k){ var c = document.createElement("div"); c.className = "k-perfil"; c.innerHTML = "<b></b>"; c.querySelector("b").textContent = k; c.appendChild(linha(KIT.hashtags[k])); lh.appendChild(c); });
+  KIT.horarios.forEach(function(h){ var li = document.createElement("li"); li.textContent = h; document.getElementById("l-horas").appendChild(li); });
+  var fases = ["Cria o perfil e posta a Parte 1","Parte 2 da série","Parte 3","Parte 4","Parte 5","Parte 6","Revisa: qual parte teve mais views?",
+               "Parte 7","Parte 8 (final)","Começa a série 2: Parte 1","Série 2 · Parte 2","Série 2 · Parte 3","Série 2 · Parte 4","Responde comentários e posta 2 vídeos",
+               "Série 2 · Parte 5","Série 2 · Parte 6","Série 2 · Parte 7","Série 2 · Final","Série 3 no estilo que mais deu view","Série 3 · Parte 2","Revisa os horários com mais views",
+               "Série 3 · Parte 3","Série 3 · Parte 4","Série 3 · Parte 5","Série 3 · Parte 6","Série 3 · Parte 7","Série 3 · Final","2 vídeos: o que mais viralizou em outro idioma",
+               "Série 4 · Parte 1","Balanço do mês: repete o que funcionou"];
+  var cal = document.getElementById("l-cal");
+  fases.forEach(function(f, i){ var d = document.createElement("div"); d.className = "k-dia"; d.innerHTML = "<b>Dia " + (i + 1) + "</b>"; d.appendChild(document.createTextNode(f)); cal.appendChild(d); });
+  var lc = document.getElementById("l-check");
+  KIT.checklist.forEach(function(c, i){ var li = document.createElement("li"); li.innerHTML = '<span class="n">' + (i + 1) + '</span><span></span>'; li.lastChild.textContent = c; lc.appendChild(li); });
+  try { localStorage.setItem("fv_extra_kit", "1"); } catch (e) {}
+})();
+</script>
+</body>
+</html>

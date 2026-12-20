@@ -49,6 +49,14 @@
   </section>
 
   <!-- PASSO 1 -->
+  <section class="m-card" id="extras" hidden>
+    <span class="m-tag">seus extras</span>
+    <h2 style="margin-top:10px">Seus bônus comprados</h2>
+    <a class="m-btn" id="ex-series" href="/x/series-r8k2" hidden>🎬 20 Séries Prontas<small>copia o episódio e cola na Muse</small></a>
+    <a class="m-btn" id="ex-kit" href="/x/kit-p3m9" hidden>📈 Kit Perfil que Monetiza<small>perfis, 100 legendas, hashtags e plano de 30 dias</small></a>
+    <p class="m-aviso">Comprou e não aparece aqui? Chama no WhatsApp de suporte que a gente libera.</p>
+  </section>
+
   <section class="m-card" id="comecar">
     <span class="m-tag">passo 1</span>
     <h2 style="margin-top:10px">Ative sua IA com 1 bilhão de tokens</h2>
@@ -392,6 +400,11 @@
       var lk = document.querySelector('.m-nav a[href="#inicio"]'); if (lk) lk.remove();
     }
   }
+
+  try {
+    var exS = localStorage.getItem("fv_extra_series"), exK = localStorage.getItem("fv_extra_kit");
+    if (exS || exK) { document.getElementById("extras").hidden = false; if (exS) document.getElementById("ex-series").hidden = false; if (exK) document.getElementById("ex-kit").hidden = false; }
+  } catch (e) {}
 
   var abas = document.querySelectorAll("[data-aba]");
   function abrirAba(id){
