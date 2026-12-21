@@ -12,15 +12,12 @@
 <body>
 <header class="top"><div class="m-wrap m-top">
   <a class="logo" href="/" aria-label="Fábrica de Vídeos IA"><img src="/assets/logo.svg" alt="" width="34" height="34">Fábrica de Vídeos <b>IA</b></a>
-  <span class="m-tag">painel</span>
+  <a class="m-tag" href="#" id="sair">sair</a>
 </div></header>
 <main class="m-wrap m-main">
   <form class="m-card" id="f" autocomplete="off">
     <h2>Liberar acesso</h2>
     <p>Preenche e toca em gerar. Sai o link pessoal do cliente e a mensagem pronta pra mandar no WhatsApp.</p>
-
-    <label class="m-rot" for="key">Senha do painel <span>fica salva neste aparelho</span></label>
-    <input class="m-campo" id="key" type="password" autocomplete="current-password">
 
     <label class="m-rot" for="nome">Nome do cliente</label>
     <input class="m-campo" id="nome" type="text" placeholder="Maria Souza">
@@ -59,7 +56,9 @@
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-$("key").value = localStorage.getItem("fv_admin") || "";
+localStorage.removeItem("fv_admin");
+const sairDoPainel = () => fetch("/api/admin/sair", { method: "POST", headers: { "Content-Type": "application/json" } }).finally(() => location.reload());
+$("sair").addEventListener("click", (e) => { e.preventDefault(); sairDoPainel(); });
 $("f").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("st").textContent = "Gerando…";
@@ -67,12 +66,12 @@ $("f").addEventListener("submit", async (e) => {
   try {
     const r = await fetch("/api/admin/link", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Admin-Key": $("key").value },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ nome: $("nome").value, email: $("email").value }),
     });
     const j = await r.json();
+    if (r.status === 401) return location.reload();
     if (!r.ok) { $("st").innerHTML = '<span class="m-err">' + (j.erro || "Erro") + "</span>"; return; }
-    localStorage.setItem("fv_admin", $("key").value);
     const primeiro = $("nome").value.trim().split(/\s+/)[0];
     const msg = "Oi, " + primeiro + "! Seu acesso à Fábrica de Vídeos IA tá liberado 🎬\n\n" +
       "Toca no link pra entrar (ele é só seu, não compartilha):\n" + j.link + "\n\n" +
@@ -95,7 +94,6 @@ $("copy").addEventListener("click", async () => {
   $("copy").textContent = "Copiado ✓";
   setTimeout(() => { $("copy").textContent = "Copiar mensagem"; }, 1800);
 });
-const K = () => $("key").value || localStorage.getItem("fv_admin") || "";
 const escH = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let ligado = false;
 function pintar(c) {
@@ -106,14 +104,13 @@ function pintar(c) {
     (c.alteradoEm ? "<br>Última mudança: " + new Date(c.alteradoEm).toLocaleString("pt-BR") : "");
 }
 async function api(path, opt = {}) {
-  const r = await fetch(path, { ...opt, headers: { "Content-Type": "application/json", "X-Admin-Key": K(), ...(opt.headers || {}) } });
+  const r = await fetch(path, { ...opt, headers: { "Content-Type": "application/json", ...(opt.headers || {}) } });
+  if (r.status === 401) { location.reload(); throw new Error("Sessão expirou"); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erro || "Erro");
-  localStorage.setItem("fv_admin", K());
   return j;
 }
 async function carregar() {
-  if (!K()) { $("tg").textContent = "Coloca a senha do painel acima"; return; }
   try { pintar(await api("/api/admin/config")); } catch (e) { $("cfgst").innerHTML = '<span class="m-err">' + escH(e.message) + "</span>"; }
   try {
     const l = await api("/api/admin/compras");
@@ -128,7 +125,6 @@ async function carregar() {
   } catch {}
 }
 $("tg").addEventListener("click", async () => {
-  if (!K()) { $("key").focus(); return; }
   $("tg").disabled = true;
   try { pintar(await api("/api/admin/config", { method: "POST", body: JSON.stringify({ trocarEmail: !ligado }) })); }
   catch (e) { $("cfgst").innerHTML = '<span class="m-err">' + escH(e.message) + "</span>"; }
@@ -137,7 +133,7 @@ $("tg").addEventListener("click", async () => {
 $("rf").addEventListener("click", (e) => { e.preventDefault(); carregar(); });
 $("csv").addEventListener("click", async (e) => {
   e.preventDefault();
-  const r = await fetch("/api/admin/compras.csv", { headers: { "X-Admin-Key": K() } });
+  const r = await fetch("/api/admin/compras.csv");
   if (!r.ok) return;
   const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "compras.csv"; a.click();
 });
@@ -147,7 +143,6 @@ $("lista").addEventListener("click", async (e) => {
   try { await api("/api/admin/reenviar", { method: "POST", body: JSON.stringify({ pedido: a.dataset.re }) }); a.textContent = "enviado ✓"; }
   catch (er) { a.textContent = "falhou: " + er.message; }
 });
-$("key").addEventListener("change", carregar);
 carregar();
 </script>
 </body>

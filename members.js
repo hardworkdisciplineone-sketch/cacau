@@ -1,9 +1,9 @@
 /* Área de membros: acesso por link assinado (sem banco de dados).
-   - /admin            painel pra gerar o link de acesso de cada cliente (protegido por ADMIN_KEY)
+   - /admin            painel pra gerar o link de acesso de cada cliente (login: ADMIN_EMAIL + ADMIN_PASSWORD)
    - /acesso?t=TOKEN   valida o link, grava o cookie e manda pra /membros
    - /membros          área de membros (aberta: qualquer pessoa com o link; o cookie só traz o nome)
    - /sair             apaga o cookie
-   Variáveis: MEMBER_SECRET (assina os links), ADMIN_KEY (senha do painel),
+   Variáveis: MEMBER_SECRET (assina os links), ADMIN_EMAIL/ADMIN_PASSWORD (login do painel),
    MUSE_INVITE (seu link de convite), REVOKED (ids ou e-mails bloqueados, separados por vírgula). */
 const fs = require("fs");
 const path = require("path");
@@ -12,9 +12,14 @@ const crypto = require("crypto");
 const PRIVATE = path.join(__dirname, "private");
 const IS_PROD = Boolean(process.env.RAILWAY_ENVIRONMENT || process.env.NODE_ENV === "production");
 const SECRET = process.env.MEMBER_SECRET || (IS_PROD ? "" : "dev-secret");
-const ADMIN_KEY = process.env.ADMIN_KEY || (IS_PROD ? "" : "dev-admin");
 const MUSE_INVITE = process.env.MUSE_INVITE || "https://muse.ai/";
 const COOKIE = "fv_m";
+// login do painel: e-mail + senha (variáveis ADMIN_EMAIL e ADMIN_PASSWORD no Railway)
+const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || "admin@fabrica-de-videos.click").trim().toLowerCase();
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || (IS_PROD ? "" : "dev-senha");
+const ADM_COOKIE = "fv_adm";
+const ADM_HORAS = 12;
+const tentativas = new Map(); // ip -> { n, ate }
 const compras = require("./compras");
 
 function b64(buf) { return Buffer.from(buf).toString("base64url"); }
@@ -26,6 +31,17 @@ function same(a, b) {
 function revoked() {
   return new Set(String(process.env.REVOKED || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean));
 }
+
+function admSign(data) {
+  return crypto.createHmac("sha256", SECRET + "|" + ADMIN_PASSWORD).update("adm:" + data).digest("base64url");
+}
+function admSessao(req) {
+  if (!SECRET || !ADMIN_PASSWORD) return false;
+  const [exp, sig] = cookieOf(req, ADM_COOKIE).split(".");
+  return Boolean(exp && sig && Number(exp) > Date.now() && same(sig, admSign(exp)));
+}
+function ipDe(req) { return String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim(); }
+const ADM_HEAD = { "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" };
 
 function makeToken(nome, email) {
   const payload = b64(JSON.stringify({ n: nome, e: email, i: crypto.randomBytes(5).toString("hex"), t: Date.now() }));
@@ -99,16 +115,43 @@ async function handle(req, res, url) {
   }
 
   if (p === "/admin") {
-    return out(res, 200, fs.readFileSync(path.join(PRIVATE, "admin.html"), "utf8"), HTML);
+    const arq = admSessao(req) ? "admin.html" : "admin-login.html";
+    return out(res, 200, fs.readFileSync(path.join(PRIVATE, arq), "utf8"), { ...HTML, ...ADM_HEAD });
   }
 
-  if (p.startsWith("/api/admin/") && p !== "/api/admin/link") {
-    const JS = { "Content-Type": "application/json" };
-    if (!ADMIN_KEY) return out(res, 503, JSON.stringify({ erro: "Painel sem ADMIN_KEY." }), JS);
-    const chave = String(req.headers["x-admin-key"] || "");
-    if (!same(chave, ADMIN_KEY)) {
-      await new Promise((r) => setTimeout(r, 800));
-      return out(res, 401, JSON.stringify({ erro: "Senha do painel errada." }), JS);
+  if (p === "/api/admin/login" && req.method === "POST") {
+    const JS = { "Content-Type": "application/json", ...ADM_HEAD };
+    if (!ADMIN_PASSWORD || !SECRET) return out(res, 503, JSON.stringify({ erro: "Painel sem senha configurada." }), JS);
+    const ip = ipDe(req);
+    const t = tentativas.get(ip) || { n: 0, ate: 0 };
+    if (t.ate > Date.now()) return out(res, 429, JSON.stringify({ erro: "Muitas tentativas. Espera 15 minutos." }), JS);
+    const body = await readJson(req);
+    const okEmail = same(String(body.email || "").trim().toLowerCase(), ADMIN_EMAIL);
+    const okSenha = same(String(body.senha || ""), ADMIN_PASSWORD);
+    if (!okEmail || !okSenha) {
+      t.n += 1;
+      if (t.n >= 5) { t.ate = Date.now() + 15 * 60 * 1000; t.n = 0; }
+      tentativas.set(ip, t);
+      console.log("admin_login_falhou", ip);
+      await new Promise((r) => setTimeout(r, 900));
+      return out(res, 401, JSON.stringify({ erro: "E-mail ou senha errados." }), JS);
+    }
+    tentativas.delete(ip);
+    const exp = String(Date.now() + ADM_HORAS * 3600 * 1000);
+    const flags = "Path=/; Max-Age=" + ADM_HORAS * 3600 + "; HttpOnly; SameSite=Strict" + (isHttps(req) ? "; Secure" : "");
+    console.log("admin_login_ok", ip);
+    return out(res, 200, JSON.stringify({ ok: true }), { ...JS, "Set-Cookie": ADM_COOKIE + "=" + exp + "." + admSign(exp) + "; " + flags });
+  }
+
+  if (p === "/api/admin/sair" && req.method === "POST") {
+    return out(res, 200, "{}", { "Content-Type": "application/json", "Set-Cookie": ADM_COOKIE + "=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict" });
+  }
+
+  if (p.startsWith("/api/admin/")) {
+    const JS = { "Content-Type": "application/json", ...ADM_HEAD };
+    if (!admSessao(req)) return out(res, 401, JSON.stringify({ erro: "Sessão expirou. Entra de novo." }), JS);
+    if (req.method === "POST" && !String(req.headers["content-type"] || "").includes("application/json")) {
+      return out(res, 415, JSON.stringify({ erro: "?" }), JS);
     }
     if (p === "/api/admin/config") {
       if (req.method === "POST") {
@@ -131,16 +174,12 @@ async function handle(req, res, url) {
       if (r.ok) { c.emailEnviado = true; c.emailErro = undefined; compras.salvar(); }
       return out(res, r.ok ? 200 : 502, JSON.stringify(r), JS);
     }
-    return out(res, 404, JSON.stringify({ erro: "?" }), JS);
+    if (p !== "/api/admin/link") return out(res, 404, JSON.stringify({ erro: "?" }), JS);
   }
 
   if (p === "/api/admin/link" && req.method === "POST") {
     const body = await readJson(req);
-    if (!ADMIN_KEY || !SECRET) return out(res, 503, JSON.stringify({ erro: "Painel sem configuração (ADMIN_KEY/MEMBER_SECRET)." }), { "Content-Type": "application/json" });
-    if (!same(String(req.headers["x-admin-key"] || ""), ADMIN_KEY)) {
-      await new Promise((r) => setTimeout(r, 800));
-      return out(res, 401, JSON.stringify({ erro: "Senha do painel errada." }), { "Content-Type": "application/json" });
-    }
+    if (!SECRET) return out(res, 503, JSON.stringify({ erro: "Painel sem MEMBER_SECRET." }), { "Content-Type": "application/json" });
     const nome = String(body.nome || "").trim().slice(0, 80);
     const email = String(body.email || "").trim().toLowerCase().slice(0, 120);
     if (!nome) return out(res, 400, JSON.stringify({ erro: "Coloca o nome do cliente." }), { "Content-Type": "application/json" });

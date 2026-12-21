@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar · Painel</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/membros.css">
+</head>
+<body>
+<header class="top"><div class="m-wrap m-top">
+  <a class="logo" href="/" aria-label="Fábrica de Vídeos IA"><img src="/assets/logo.svg" alt="" width="34" height="34">Fábrica de Vídeos <b>IA</b></a>
+  <span class="m-tag">painel</span>
+</div></header>
+<main class="m-wrap m-main">
+  <form class="m-card" id="f" method="post" action="#">
+    <h2>Entrar no painel</h2>
+    <label class="m-rot" for="email">E-mail</label>
+    <input class="m-campo" id="email" name="email" type="email" autocomplete="username" required>
+    <label class="m-rot" for="senha">Senha</label>
+    <input class="m-campo" id="senha" name="senha" type="password" autocomplete="current-password" required>
+    <button class="m-btn" type="submit" id="go">Entrar</button>
+    <p class="m-aviso" id="st" aria-live="polite"></p>
+  </form>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+$("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("go").disabled = true;
+  $("st").textContent = "Entrando…";
+  try {
+    const r = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: $("email").value, senha: $("senha").value }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) return location.reload();
+    $("st").innerHTML = '<span class="m-err">' + (j.erro || "Não deu pra entrar.") + "</span>";
+  } catch {
+    $("st").innerHTML = '<span class="m-err">Sem conexão. Tenta de novo.</span>';
+  } finally {
+    $("go").disabled = false;
+  }
+});
+</script>
+</body>
+</html>
