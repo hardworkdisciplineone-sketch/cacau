@@ -15,6 +15,7 @@ const SECRET = process.env.MEMBER_SECRET || (IS_PROD ? "" : "dev-secret");
 const ADMIN_KEY = process.env.ADMIN_KEY || (IS_PROD ? "" : "dev-admin");
 const MUSE_INVITE = process.env.MUSE_INVITE || "https://muse.ai/";
 const COOKIE = "fv_m";
+const compras = require("./compras");
 
 function b64(buf) { return Buffer.from(buf).toString("base64url"); }
 function sign(data) { return crypto.createHmac("sha256", SECRET).update(data).digest("base64url").slice(0, 32); }
@@ -99,6 +100,38 @@ async function handle(req, res, url) {
 
   if (p === "/admin") {
     return out(res, 200, fs.readFileSync(path.join(PRIVATE, "admin.html"), "utf8"), HTML);
+  }
+
+  if (p.startsWith("/api/admin/") && p !== "/api/admin/link") {
+    const JS = { "Content-Type": "application/json" };
+    if (!ADMIN_KEY) return out(res, 503, JSON.stringify({ erro: "Painel sem ADMIN_KEY." }), JS);
+    const chave = String(req.headers["x-admin-key"] || "");
+    if (!same(chave, ADMIN_KEY)) {
+      await new Promise((r) => setTimeout(r, 800));
+      return out(res, 401, JSON.stringify({ erro: "Senha do painel errada." }), JS);
+    }
+    if (p === "/api/admin/config") {
+      if (req.method === "POST") {
+        const body = await readJson(req);
+        const c = compras.setConfig({ trocarEmail: body.trocarEmail === true });
+        console.log("admin_config", JSON.stringify(c));
+      }
+      const c = compras.config();
+      return out(res, 200, JSON.stringify({ ...c, resend: Boolean(process.env.RESEND_API_KEY), from: process.env.EMAIL_FROM || "Fábrica de Vídeos IA <contato@fabrica-de-videos.click>" }), JS);
+    }
+    if (p === "/api/admin/compras") return out(res, 200, JSON.stringify(compras.listar(300)), JS);
+    if (p === "/api/admin/compras.csv") {
+      return out(res, 200, "\ufeff" + compras.csv(), { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=compras.csv" });
+    }
+    if (p === "/api/admin/reenviar" && req.method === "POST") {
+      const body = await readJson(req);
+      const c = compras.listar(20000).find((x) => x.pedido === body.pedido);
+      if (!c) return out(res, 404, JSON.stringify({ erro: "Pedido não achado." }), JS);
+      const r = await compras.enviarEmail(c);
+      if (r.ok) { c.emailEnviado = true; c.emailErro = undefined; compras.salvar(); }
+      return out(res, r.ok ? 200 : 502, JSON.stringify(r), JS);
+    }
+    return out(res, 404, JSON.stringify({ erro: "?" }), JS);
   }
 
   if (p === "/api/admin/link" && req.method === "POST") {

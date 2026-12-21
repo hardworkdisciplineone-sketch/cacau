@@ -35,6 +35,19 @@
     <p class="m-aviso" id="st" aria-live="polite"></p>
   </form>
 
+  <section class="m-card" id="cfg">
+    <h2>E-mail da Cakto</h2>
+    <p><b>Desligado:</b> a Cakto recebe o e-mail original do cliente.<br><b>Ligado:</b> a Cakto recebe o e-mail com 1 letra a mais e a confirmação da compra sai por nós (Resend) pro e-mail real. Vale pro Pix do nosso checkout (principal e upsells).</p>
+    <button class="m-btn" type="button" id="tg">Carregando…</button>
+    <p class="m-aviso" id="cfgst" aria-live="polite"></p>
+  </section>
+
+  <section class="m-card" id="cp">
+    <h2>Compras <span class="m-tag" id="cpn"></span></h2>
+    <p>E-mail real de cada Pix gerado. <a href="#" id="csv">Baixar planilha (CSV)</a> · <a href="#" id="rf">Atualizar</a></p>
+    <div id="lista" style="font-size:14px;line-height:1.45"></div>
+  </section>
+
   <section class="m-card" id="res" hidden>
     <h2>Pronto <span class="m-ok">✓</span></h2>
     <label class="m-rot" for="msg">Mensagem pro cliente</label>
@@ -82,6 +95,60 @@ $("copy").addEventListener("click", async () => {
   $("copy").textContent = "Copiado ✓";
   setTimeout(() => { $("copy").textContent = "Copiar mensagem"; }, 1800);
 });
+const K = () => $("key").value || localStorage.getItem("fv_admin") || "";
+const escH = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let ligado = false;
+function pintar(c) {
+  ligado = !!c.trocarEmail;
+  $("tg").textContent = ligado ? "🟢 LIGADO · toque pra desligar" : "⚪ DESLIGADO · toque pra ligar";
+  $("tg").className = "m-btn" + (ligado ? "" : " alt");
+  $("cfgst").innerHTML = (c.resend ? "Resend conectado ✓ · remetente: " + escH(c.from) : '<span class="m-err">Resend ainda sem chave (RESEND_API_KEY no Railway). Com a função ligada, a confirmação não sai até colocar a chave.</span>') +
+    (c.alteradoEm ? "<br>Última mudança: " + new Date(c.alteradoEm).toLocaleString("pt-BR") : "");
+}
+async function api(path, opt = {}) {
+  const r = await fetch(path, { ...opt, headers: { "Content-Type": "application/json", "X-Admin-Key": K(), ...(opt.headers || {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erro || "Erro");
+  localStorage.setItem("fv_admin", K());
+  return j;
+}
+async function carregar() {
+  if (!K()) { $("tg").textContent = "Coloca a senha do painel acima"; return; }
+  try { pintar(await api("/api/admin/config")); } catch (e) { $("cfgst").innerHTML = '<span class="m-err">' + escH(e.message) + "</span>"; }
+  try {
+    const l = await api("/api/admin/compras");
+    $("cpn").textContent = l.length;
+    $("lista").innerHTML = l.slice(0, 120).map((c) => {
+      const troc = c.emailCakto && c.emailCakto !== c.email;
+      const em = !troc ? "" : c.emailEnviado === true ? " · ✉️ confirmação enviada" : c.status === "pago" ? ' · <span class="m-err">✉️ não enviado' + (c.emailErro ? " (" + escH(c.emailErro) + ")" : "") + '</span> <a href="#" data-re="' + escH(c.pedido) + '">reenviar</a>' : "";
+      return '<div style="padding:9px 0;border-bottom:1px solid rgba(127,127,127,.2)"><b>' + escH(c.nome) + "</b> · " + (c.status === "pago" ? "✅ pago" : escH(c.status)) + " · " + escH(c.oferta) + " · R$ " + Number(c.valor || 0).toFixed(2).replace(".", ",") +
+        "<br>" + escH(c.email) + (troc ? ' <span style="opacity:.6">(Cakto: ' + escH(c.emailCakto) + ")</span>" : "") + em +
+        '<br><span style="opacity:.6">' + new Date(c.t).toLocaleString("pt-BR") + " · " + escH(c.celular) + "</span></div>";
+    }).join("") || "<p>Nenhuma compra registrada ainda.</p>";
+  } catch {}
+}
+$("tg").addEventListener("click", async () => {
+  if (!K()) { $("key").focus(); return; }
+  $("tg").disabled = true;
+  try { pintar(await api("/api/admin/config", { method: "POST", body: JSON.stringify({ trocarEmail: !ligado }) })); }
+  catch (e) { $("cfgst").innerHTML = '<span class="m-err">' + escH(e.message) + "</span>"; }
+  finally { $("tg").disabled = false; }
+});
+$("rf").addEventListener("click", (e) => { e.preventDefault(); carregar(); });
+$("csv").addEventListener("click", async (e) => {
+  e.preventDefault();
+  const r = await fetch("/api/admin/compras.csv", { headers: { "X-Admin-Key": K() } });
+  if (!r.ok) return;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "compras.csv"; a.click();
+});
+$("lista").addEventListener("click", async (e) => {
+  const a = e.target.closest("[data-re]"); if (!a) return;
+  e.preventDefault(); a.textContent = "enviando…";
+  try { await api("/api/admin/reenviar", { method: "POST", body: JSON.stringify({ pedido: a.dataset.re }) }); a.textContent = "enviado ✓"; }
+  catch (er) { a.textContent = "falhou: " + er.message; }
+});
+$("key").addEventListener("change", carregar);
+carregar();
 </script>
 </body>
 </html>

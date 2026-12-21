@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const zlib = require("zlib");
 const QRCode = require("qrcode");
 const members = require("./members");
+const compras = require("./compras");
 
 const ROOT = path.join(__dirname, "public");
 const PORT = Number(process.env.PORT || 8080);
@@ -213,11 +214,13 @@ const server = http.createServer(async (req, res) => {
       const UPSELLS = { series: process.env.CAKTO_UPSELL_SERIES || "z527kyc", kit: process.env.CAKTO_UPSELL_KIT || "38orsoy" };
       const upsell = UPSELLS[String(body.oferta || "")] ? String(body.oferta) : "";
 
+      const emailCakto = compras.emailParaCakto(email);
+
       try {
         const result = await createPix({
           offerId: upsell ? UPSELLS[upsell] : undefined,
           nome,
-          email,
+          email: emailCakto,
           phone,
           cpf,
           fingerprint,
@@ -235,6 +238,10 @@ const server = http.createServer(async (req, res) => {
           console.error("pix_missing", JSON.stringify(result.data).slice(0, 500));
           return json(res, 502, { erro: "A Cakto não devolveu o código Pix. Tenta de novo." });
         }
+        try {
+          compras.registrar({ pedido: result.data.id, refId: result.data.refId, oferta: upsell || "main",
+            valor: Number(result.data.amount || 0), nome, email, emailCakto, celular: phone });
+        } catch (e) { console.error("registro_fail", e.message); }
         const qrImage = await QRCode.toDataURL(qrCode, { margin: 1, width: 280, errorCorrectionLevel: "M" });
         return json(res, 200, {
           pedido: result.data.id,
@@ -257,7 +264,9 @@ const server = http.createServer(async (req, res) => {
         const result = await getOrder(statusMatch[1]);
         if (result.status === 404) return json(res, 404, { status: "falhou" });
         if (!result.status || result.status >= 400) return json(res, 502, { status: "aguardando" });
-        return json(res, 200, { status: mapStatus(result.data.status), pedido: result.data.id });
+        const st = mapStatus(result.data.status);
+        compras.atualizar(result.data.id, st).catch((e) => console.error("atualizar_fail", e.message));
+        return json(res, 200, { status: st, pedido: result.data.id });
       } catch (err) {
         console.error("status_fail", err.message);
         return json(res, 502, { status: "aguardando" });
@@ -322,6 +331,8 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) send(res, 500, "Erro");
   }
 });
+
+compras.iniciarVarredura(getOrder, mapStatus);
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log("listening", PORT);
