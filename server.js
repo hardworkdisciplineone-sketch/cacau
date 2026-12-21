@@ -6,6 +6,7 @@ const zlib = require("zlib");
 const QRCode = require("qrcode");
 const members = require("./members");
 const compras = require("./compras");
+const ponte = require("./ponte");
 
 const ROOT = path.join(__dirname, "public");
 const PORT = Number(process.env.PORT || 8080);
@@ -156,6 +157,16 @@ async function getOrder(id) {
   return { status: res.status, data };
 }
 
+async function listarPedidos(params) {
+  const token = await getToken();
+  const res = await caktoFetch("https://api.cakto.com.br/public_api/orders/?" + new URLSearchParams(params), {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(20000),
+  });
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, data };
+}
+
 function mapStatus(status) {
   const s = String(status || "").toLowerCase();
   if (["paid", "approved", "completed"].includes(s)) return "pago";
@@ -179,6 +190,7 @@ const server = http.createServer(async (req, res) => {
       return res.end();
     }
     const url = new URL(req.url, "http://localhost");
+    if (await ponte.handle(req, res, url, getOrder)) return;
     if (await members.handle(req, res, url)) return;
 
     if (req.method === "POST" && url.pathname === "/api/checkout") {
@@ -240,7 +252,8 @@ const server = http.createServer(async (req, res) => {
         }
         try {
           compras.registrar({ pedido: result.data.id, refId: result.data.refId, oferta: upsell || "main",
-            valor: Number(result.data.amount || 0), nome, email, emailCakto, celular: phone });
+            valor: Number(result.data.amount || 0), nome, email, emailCakto, celular: phone,
+            pix: qrCode, expiraEm: parseExpiration(pix.expirationDate) });
         } catch (e) { console.error("registro_fail", e.message); }
         const qrImage = await QRCode.toDataURL(qrCode, { margin: 1, width: 280, errorCorrectionLevel: "M" });
         return json(res, 200, {
@@ -333,6 +346,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 compras.iniciarVarredura(getOrder, mapStatus);
+compras.iniciarSync(listarPedidos);
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log("listening", PORT);

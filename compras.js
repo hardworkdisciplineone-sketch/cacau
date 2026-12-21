@@ -38,7 +38,7 @@ function setConfig(mudanca) {
 }
 
 let compras = lerJson(DB, []);
-function salvar() { gravar(DB, compras.slice(-20000)); }
+function salvar() { gravar(DB, compras); }
 
 // 1 letra a mais no meio da parte antes do @ (nunca no começo nem no fim)
 function emailAlterado(email) {
@@ -60,7 +60,9 @@ function registrar(d) {
     t: new Date().toISOString(),
     pedido: d.pedido, refId: d.refId || "", oferta: d.oferta || "main", valor: d.valor,
     nome: d.nome, email: d.email, emailCakto: d.emailCakto, celular: d.celular,
-    status: "aguardando", emailEnviado: false,
+    status: "aguardando", emailEnviado: false, metodo: "pix",
+    pix: d.pix || undefined, expiraEm: d.expiraEm ? new Date(d.expiraEm).toISOString() : undefined,
+    mexidoEm: new Date().toISOString(),
   });
   salvar();
 }
@@ -115,8 +117,11 @@ async function enviarEmail(c) {
 async function atualizar(pedido, status) {
   const c = achar(pedido);
   if (!c || c.status === status) return;
+  // pedido pago não volta pra "aguardando" nem "falhou": estorno entra só pela sincronização (campo reembolso)
+  if (c.status === "pago") return;
   c.status = status;
-  if (status === "pago") c.pagoEm = new Date().toISOString();
+  c.mexidoEm = new Date().toISOString();
+  if (status === "pago") c.pagoEm = c.pagoEm || new Date().toISOString();
   salvar();
   // confirmação própria só quando a Cakto recebeu o e-mail trocado
   if (status === "pago" && !c.emailEnviado && c.emailCakto !== c.email) {
@@ -148,18 +153,113 @@ function iniciarVarredura(getOrder, mapStatus) {
     }
     // reenvia e-mails que falharam (até 3h)
     for (const c of compras.filter((x) => x.status === "pago" && x.emailEnviado === false && x.emailCakto !== x.email && Date.parse(x.t) > limite)) {
-      c.status = "aguardando";
+      c.status = "aguardando"; // pagoEm fica
       await atualizar(c.pedido, "pago");
     }
   }, 90 * 1000).unref();
 }
 
-function listar(n = 300) { return compras.slice(-n).reverse(); }
+/* ---- Sincronização com a lista de pedidos da Cakto ----
+   Traz o que o nosso checkout não vê: cartão, recusa, reembolso e contestação.
+   A conta da Cakto tem outros produtos: só entra pedido das ofertas da Fábrica. */
+const OFERTAS = {
+  [process.env.CAKTO_OFFER_ID || "9kug2nw"]: "main",
+  [process.env.CAKTO_UPSELL_SERIES || "z527kyc"]: "series",
+  [process.env.CAKTO_UPSELL_KIT || "38orsoy"]: "kit",
+};
+const PRODUTO_MAIN = process.env.CAKTO_PRODUCT_ID || "81cbc443-9be9-4740-b839-e2d16ad250f2";
+const CONTESTADO = ["chargedback", "chargeback", "prechargeback", "in_protest", "med"];
+
+function iso(v) { const ms = Date.parse(v || ""); return Number.isFinite(ms) ? new Date(ms).toISOString() : undefined; }
+function ofertaDe(o) {
+  return OFERTAS[o && o.offer && o.offer.id] || (o && o.product && o.product.id === PRODUTO_MAIN ? "main" : "");
+}
+// estado do pedido na Cakto -> { status, reembolso }
+function lerEstado(o) {
+  const s = String(o.status || "").toLowerCase();
+  const pagou = Boolean(o.paidAt);
+  if (CONTESTADO.includes(s) || o.chargedbackAt) return { status: "pago", reembolso: "contestacao" };
+  if (s === "refunded" || o.refundedAt) return { status: "pago", reembolso: "feito" };
+  if (s === "refund_requested") return { status: "pago", reembolso: "pedido" };
+  if (["paid", "approved", "completed", "in_settlement"].includes(s)) return { status: "pago" };
+  if (["refused", "canceled", "cancelled", "expired", "failed", "blocked", "acquirer_error"].includes(s)) return { status: pagou ? "pago" : "falhou" };
+  return { status: "aguardando" };
+}
+
+async function aplicarPedido(o) {
+  const oferta = ofertaDe(o);
+  if (!oferta || !o.id) return false;
+  const est = lerEstado(o);
+  const cli = o.customer || {};
+  let c = achar(o.id);
+  let mudou = false;
+  if (!c) {
+    // não passou pelo nosso checkout (ex.: cartão na página da Cakto)
+    c = {
+      t: iso(o.createdAt) || new Date().toISOString(), pedido: o.id, refId: o.refId || "", oferta, valor: Number(o.amount || 0),
+      nome: String(cli.name || ""), email: String(cli.email || ""), emailCakto: String(cli.email || ""),
+      celular: String(cli.phone || "").replace(/\D/g, ""), status: "aguardando", emailEnviado: false, origem: "cakto",
+    };
+    compras.push(c);
+    mudou = true;
+  }
+  const campos = {
+    metodo: o.paymentMethod || c.metodo,
+    recusa: est.status === "falhou" ? (o.reason || undefined) : undefined,
+    reembolso: est.reembolso,
+    reembolsoMotivo: est.reembolso ? (String(o.refund_reason || "").trim().slice(0, 500) || undefined) : undefined,
+    reembolsoPedidoEm: est.reembolso ? iso(o.refundRequestedAt) : undefined,
+    reembolsadoEm: iso(o.refundedAt),
+  };
+  for (const k of Object.keys(campos)) if (c[k] !== campos[k]) { c[k] = campos[k]; mudou = true; }
+  if (est.status === "pago" && o.paidAt && c.pagoEm !== iso(o.paidAt)) { c.pagoEm = iso(o.paidAt); mudou = true; }
+  if (mudou) { c.mexidoEm = new Date().toISOString(); salvar(); }
+  if (c.status !== est.status) await atualizar(c.pedido, est.status);
+  return mudou;
+}
+
+let ultimaSync = 0;
+function syncOk(maxMs = 15 * 60 * 1000) { return Date.now() - ultimaSync < maxMs; }
+
+async function sincronizar(listarPedidos, dias) {
+  const desde = new Date(Date.now() - dias * 86400000).toISOString().slice(0, 10);
+  let n = 0;
+  for (let page = 1; page <= 50; page++) {
+    const r = await listarPedidos({ createdAt__gte: desde, ordering: "createdAt", limit: "100", page: String(page) });
+    if (r.status !== 200 || !Array.isArray(r.data.results)) throw new Error("lista http " + r.status);
+    for (const o of r.data.results) if (await aplicarPedido(o)) n++;
+    if (!r.data.next) { ultimaSync = Date.now(); return n; }
+  }
+  throw new Error("lista longa demais");
+}
+
+// a cada 2 min: últimos 2 dias. A cada 30 min: 15 dias (garantia). Ao ligar e a cada 12 h: 90 dias (contestação).
+function iniciarSync(listarPedidos) {
+  let rodando = false, meio = 0, longo = 0;
+  const rodar = async () => {
+    if (rodando) return;
+    rodando = true;
+    const agora = Date.now();
+    const dias = agora - longo > 12 * 3600000 ? 90 : agora - meio > 30 * 60000 ? 15 : 2;
+    try {
+      const n = await sincronizar(listarPedidos, dias);
+      if (dias >= 15) meio = agora;
+      if (dias === 90) longo = agora;
+      if (n) console.log("sync_cakto", dias + "d", n);
+    } catch (e) { console.error("sync_fail", e.message); }
+    rodando = false;
+  };
+  setTimeout(rodar, 3000).unref();
+  setInterval(rodar, 2 * 60 * 1000).unref();
+}
+
+function todas() { return compras; }
+function listar(n = 300) { return [...compras].sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : 0)).slice(0, n); }
 
 function csv() {
-  const cols = ["t", "status", "oferta", "valor", "nome", "email", "emailCakto", "celular", "refId", "pedido", "emailEnviado"];
-  const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const cols = ["t", "status", "oferta", "valor", "nome", "email", "emailCakto", "celular", "refId", "pedido", "emailEnviado", "metodo", "pagoEm", "recusa", "reembolso", "reembolsoMotivo"];
+  const q = (v) => '"' + String(v == null ? "" : v).replace(/^([=+\-@\t\r])/, "'$1").replace(/"/g, '""') + '"';
   return [cols.join(",")].concat(compras.map((c) => cols.map((k) => q(c[k])).join(","))).join("\n");
 }
 
-module.exports = { salvar, config, setConfig, emailParaCakto, registrar, atualizar, iniciarVarredura, listar, csv, enviarEmail, DIR };
+module.exports = { salvar, config, setConfig, emailParaCakto, registrar, atualizar, iniciarVarredura, listar, todas, sincronizar, iniciarSync, aplicarPedido, syncOk, csv, enviarEmail, DIR };

@@ -118,7 +118,7 @@ async function carregar() {
     $("lista").innerHTML = l.slice(0, 120).map((c) => {
       const troc = c.emailCakto && c.emailCakto !== c.email;
       const em = !troc ? "" : c.emailEnviado === true ? " · ✉️ confirmação enviada" : c.status === "pago" ? ' · <span class="m-err">✉️ não enviado' + (c.emailErro ? " (" + escH(c.emailErro) + ")" : "") + '</span> <a href="#" data-re="' + escH(c.pedido) + '">reenviar</a>' : "";
-      return '<div style="padding:9px 0;border-bottom:1px solid rgba(127,127,127,.2)"><b>' + escH(c.nome) + "</b> · " + (c.status === "pago" ? "✅ pago" : escH(c.status)) + " · " + escH(c.oferta) + " · R$ " + Number(c.valor || 0).toFixed(2).replace(".", ",") +
+      return '<div style="padding:9px 0;border-bottom:1px solid rgba(127,127,127,.2)"><b>' + escH(c.nome) + "</b> · " + (c.reembolso ? ({ pedido: "↩️ reembolso pedido", feito: "↩️ reembolsado", contestacao: "⚠️ contestado" })[c.reembolso] : c.status === "pago" ? "✅ pago" : escH(c.status)) + (c.metodo && c.metodo !== "pix" ? " · cartão" : "") + (c.reembolsoMotivo ? ' · <i>' + escH(c.reembolsoMotivo) + "</i>" : "") + " · " + escH(c.oferta) + " · R$ " + Number(c.valor || 0).toFixed(2).replace(".", ",") +
         "<br>" + escH(c.email) + (troc ? ' <span style="opacity:.6">(Cakto: ' + escH(c.emailCakto) + ")</span>" : "") + em +
         '<br><span style="opacity:.6">' + new Date(c.t).toLocaleString("pt-BR") + " · " + escH(c.celular) + "</span></div>";
     }).join("") || "<p>Nenhuma compra registrada ainda.</p>";
