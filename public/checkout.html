@@ -34,6 +34,7 @@ label.rot span{font-weight:600;color:var(--mut);font-size:12px}
 .total b{font-family:var(--disp);font-size:26px}
 .gera{margin-top:14px;border:2.5px solid var(--ink);cursor:pointer}
 .gera[disabled]{opacity:.65;cursor:wait}
+.ou[hidden],.outra[hidden]{display:none!important}
 .ou{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--mut);font-weight:800;font-size:13px}
 .ou::before,.ou::after{content:"";height:1px;background:var(--line);flex:1}
 .outra{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:58px;padding:12px 16px;border:2.5px solid var(--ink);border-radius:16px 13px 16px 14px;background:#fff;color:var(--ink);text-decoration:none;font-weight:800;font-size:17px;box-shadow:4px 4px 0 var(--ink)}
@@ -103,8 +104,9 @@ label.rot span{font-weight:600;color:var(--mut);font-size:12px}
       <p class="aviso" id="aviso"></p>
     </form>
 
-    <div class="ou">ou</div>
-    <a class="outra" id="cartao" href="https://pay.cakto.com.br/9kug2nw" target="_blank" rel="noopener">
+    <!-- cartão escondido até a Disrupty liberar: pra voltar, tira os dois "hidden" abaixo -->
+    <div class="ou" hidden>ou</div>
+    <a class="outra" id="cartao" hidden href="https://pay.cakto.com.br/9kug2nw" target="_blank" rel="noopener">
       Quero pagar de outra forma
       <small>Abre o checkout seguro em outra aba, com seus dados. Lá você escolhe cartão ou outra forma disponível.</small>
     </a>
