@@ -69,18 +69,12 @@ const STATUS = {
   CANCELADO: "canceled", ESTORNADO: "refunded", REEMBOLSO_PENDENTE: "refund_requested",
 };
 
-// a consulta traz o produto, não a oferta: descobre o produto de cada oferta uma vez só
-const produtos = {};
-async function produtoDe(oferta) {
-  if (!ofertaId(oferta)) return 0;
-  if (!produtos[oferta]) {
-    const r = await chamar("/api/offers/" + ofertaId(oferta));
-    const o = (r.data && (r.data.data || r.data.offer)) || r.data || {};
-    if (r.status !== 200 || !Number(o.productId)) throw new Error("oferta http " + r.status);
-    produtos[oferta] = Number(o.productId);
-  }
-  return produtos[oferta];
-}
+// a consulta traz o produto, não a oferta (e a chave de vendas não lê /api/offers): número do produto fica aqui
+const PRODUTOS = {
+  main: () => Number(env("DISRUPTY_PRODUCT_ID") || 11522),
+  series: () => Number(env("DISRUPTY_PRODUCT_SERIES")),
+  kit: () => Number(env("DISRUPTY_PRODUCT_KIT")),
+};
 
 async function getOrder(id) {
   const r = await chamar("/api/sales/" + String(id).slice(PREFIXO.length));
@@ -98,10 +92,8 @@ async function getOrder(id) {
 }
 
 // qual oferta nossa é essa venda ("" = outro produto da mesma conta)
-async function ofertaDaVenda(produtoId) {
-  if (!produtoId) return "";
-  for (const o of Object.keys(ITENS)) if ((await produtoDe(o)) === produtoId) return o;
-  return "";
+function ofertaDaVenda(produtoId) {
+  return (produtoId && Object.keys(PRODUTOS).find((o) => PRODUTOS[o]() === produtoId)) || "";
 }
 
 module.exports = { atende, ehPedido, linkCartao, criarPix, getOrder, ofertaDaVenda, chaves, PREFIXO };

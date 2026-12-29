@@ -373,7 +373,7 @@ async function atualizarDisrupty(pedido) {
   const r = await disrupty.getOrder(pedido);
   if (r.status !== 200) throw new Error("venda http " + r.status);
   const c = compras.achar(pedido);
-  const oferta = c ? c.oferta : await disrupty.ofertaDaVenda(r.data.produtoId);
+  const oferta = c ? c.oferta : disrupty.ofertaDaVenda(r.data.produtoId);
   if (oferta) await compras.aplicarPedido({ ...r.data, oferta });
 }
 const naFila = new Set();
