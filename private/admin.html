@@ -6,144 +6,451 @@
 <title>Painel · Fábrica de Vídeos IA</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css">
-<link rel="stylesheet" href="/membros.css">
+<style>
+@font-face{font-family:"Manrope";src:url(/assets/fonts/manrope.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"Bricolage";src:url(/assets/fonts/bricolage.woff2) format("woff2");font-weight:700 800;font-display:swap}
+:root{--papel:#fff;--nevoa:#F5F5F2;--linha:#E4E3DD;--tinta:#131313;--tinta2:#45453F;--mudo:#6B6B66;--rec:#FF4A1C;--rec-t:#B92C05;--marca:#FFE45C;--azul:#2A63D4;
+  --ok:#0B7A42;--ok-f:#E4F5EB;--av:#7A5200;--av-f:#FFF3C9;--er:#B3261E;--er-f:#FDE9E6;--ne-f:#EEEDE8;--f:"Manrope",system-ui,sans-serif;--d:"Bricolage","Manrope",sans-serif}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{background:var(--papel);color:var(--tinta);font:500 15px/1.5 var(--f);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--tinta);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px;border-radius:6px}
+h1,h2{font-family:var(--d);line-height:1.1;letter-spacing:-.01em}
+h1{font-size:30px}h2{font-size:20px}
+.mudo{color:var(--mudo)}.peq{font-size:13px}.num{text-align:right;white-space:nowrap}
+
+.app{display:grid;grid-template-columns:212px minmax(0,1fr);min-height:100vh}
+.lado{background:var(--nevoa);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.marca{display:flex;align-items:center;gap:10px;font:800 16px/1.1 var(--d);text-decoration:none;padding:0 8px 20px}
+.aba{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;font-weight:700;cursor:pointer;text-align:left}
+.aba svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.aba:hover{background:#EAE9E3}
+.aba[aria-current="page"]{background:var(--tinta);color:#fff}
+.conta{margin-left:auto;min-width:22px;padding:0 6px;border-radius:11px;background:var(--rec-t);color:#fff;font-size:12.5px;line-height:22px;text-align:center}
+.lado .fim{margin-top:auto}
+main{padding:28px 36px 64px;max-width:1220px;width:100%}
+.cab{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:26px}
+.cab h1{margin-right:auto}
+.seg{display:flex;background:var(--nevoa);border-radius:11px;padding:3px}
+.seg button{border:0;background:none;min-height:38px;padding:0 13px;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer;color:var(--tinta2)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--tinta);box-shadow:0 0 0 1px var(--linha)}
+.sel,.campo{min-height:44px;padding:0 12px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;width:100%}
+.sel{width:auto;font-weight:700;font-size:14px}
+textarea.campo{padding:12px;min-height:190px;resize:vertical}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--tinta);border-radius:10px;background:#fff;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.bt:hover{background:var(--nevoa)}
+.bt.cheio{background:var(--tinta);color:#fff}.bt.cheio:hover{background:#333}
+.bt.mini{min-height:36px;padding:0 12px;font-size:13px;border-color:var(--linha)}
+.bt:disabled{opacity:.55;cursor:default}
+.erro{background:var(--er-f);color:var(--er);padding:12px 14px;border-radius:10px;font-weight:700;margin-bottom:20px}
+
+/* faturamento */
+.topo{display:grid;grid-template-columns:260px minmax(0,1fr);gap:36px;align-items:stretch;padding-bottom:26px}
+.grana{font:800 46px/1 var(--d);letter-spacing:-.03em;margin:6px 0 10px;white-space:nowrap}
+.delta{display:inline-block;padding:2px 9px;border-radius:7px;font-weight:800;font-size:13px;background:var(--ne-f)}
+.delta.sobe{background:var(--ok-f);color:var(--ok)}.delta.cai{background:var(--er-f);color:var(--er)}
+.conta-l{margin-top:20px;display:grid;gap:7px}
+.conta-l div{display:flex;justify-content:space-between;gap:12px}
+.conta-l div:last-child{border-top:1.5px solid var(--tinta);padding-top:8px;font-weight:800}
+.graf{position:relative;min-width:0}
+.gtop{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-bottom:8px;font-size:13px;color:var(--tinta2)}
+.gtop button{margin-left:auto}
+.leg{display:inline-flex;align-items:center;gap:7px}.leg i{width:11px;height:11px;border-radius:3px}
+svg.g{display:block;width:100%;overflow:visible}
+svg.g text{font:600 12px var(--f);fill:var(--mudo)}
+svg.g .alvo:hover,svg.g .alvo:focus{fill:rgba(19,19,19,.05);outline:none}
+.dica{position:absolute;pointer-events:none;background:var(--tinta);color:#fff;border-radius:9px;padding:8px 11px;font-size:13px;line-height:1.45;white-space:nowrap;z-index:5}
+.faixa{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1.5px solid var(--tinta);border-bottom:1px solid var(--linha);margin-bottom:40px}
+.faixa>div{padding:16px 16px 18px;border-left:1px solid var(--linha)}
+.faixa>div:first-child{border-left:0;padding-left:0}
+.faixa b{display:block;font:800 27px/1.15 var(--d);margin:3px 0 2px}
+
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;margin-bottom:44px}
+.sec>h2{margin-bottom:4px}.sec>p{margin-bottom:14px}
+.agir{background:var(--marca);border-radius:16px;padding:20px 20px 10px}
+.agir .it{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgba(19,19,19,.18)}
+.agir .it>div{flex:1;min-width:0}.agir .it b{display:block}
+.agir .it .bt{background:#fff;border-color:var(--tinta)}
+.agir .mudo{color:#4A4210}
+.corta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fn{display:grid;gap:13px}
+.fn .l{display:flex;justify-content:space-between;gap:12px;margin-bottom:5px}
+.fn .l b{font-weight:800}
+.trilho{height:14px;background:var(--ne-f);border-radius:0 4px 4px 0}.trilho i{display:block;height:100%;background:var(--azul);border-radius:0 4px 4px 0;min-width:2px}
+.trilho.rec i{background:var(--rec)}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;font-weight:700;color:var(--mudo);text-align:left;padding:8px 10px 8px 0;border-bottom:1.5px solid var(--tinta);white-space:nowrap}
+td{padding:11px 10px 11px 0;border-bottom:1px solid var(--linha);vertical-align:middle}
+th.num{text-align:right}td:last-child,th:last-child{padding-right:0}
+.rola{overflow-x:auto}
+
+/* vendas */
+.filtros{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.filtros .campo{flex:1 1 240px;width:auto}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.chip{border:1.5px solid var(--linha);background:#fff;border-radius:20px;min-height:36px;padding:0 13px;font-weight:700;font-size:13.5px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.v{border-bottom:1px solid var(--linha)}
+.v>summary,.vh{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.2fr) 92px 112px 158px 20px;gap:14px;align-items:center}
+.vh{font-size:13px;font-weight:700;color:var(--mudo);padding:8px 0;border-bottom:1.5px solid var(--tinta)}
+.v>summary{list-style:none;cursor:pointer;padding:12px 0}
+.v>summary::-webkit-details-marker{display:none}
+.v>summary:hover{background:var(--nevoa);box-shadow:-10px 0 0 var(--nevoa),10px 0 0 var(--nevoa)}
+.v .seta{width:10px;height:10px;border-right:2px solid var(--mudo);border-bottom:2px solid var(--mudo);transform:rotate(45deg);margin:-4px 0 0 4px}
+.v[open] .seta{transform:rotate(-135deg);margin-top:4px}
+.sit{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:8px;font-weight:800;font-size:13px;white-space:nowrap;background:var(--ne-f);color:var(--tinta2)}
+.sit.ok{background:var(--ok-f);color:var(--ok)}.sit.av{background:var(--av-f);color:var(--av)}.sit.er{background:var(--er-f);color:var(--er)}
+.det{padding:4px 0 20px;display:grid;gap:14px}
+.det dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 22px}
+.det dt{font-size:13px;color:var(--mudo)}.det dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.acoes{display:flex;flex-wrap:wrap;gap:8px}
+.vazio{padding:34px 0;color:var(--mudo)}
+
+.estreito{max-width:620px}
+.rot{display:block;font-weight:800;margin:16px 0 6px}.rot span{font-weight:500;color:var(--mudo)}
+.bloco{padding:22px 0;border-top:1px solid var(--linha)}.bloco:first-of-type{border-top:0;padding-top:0}
+.liga{display:flex;gap:18px;align-items:flex-start;justify-content:space-between}
+.chave{position:relative;flex:none;width:58px;height:34px;border-radius:17px;border:0;background:#8B8A83;cursor:pointer}
+.chave::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.chave[aria-checked="true"]{background:var(--ok)}.chave[aria-checked="true"]::after{transform:translateX(24px)}
+.torrada{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--tinta);color:#fff;font-weight:700;padding:12px 18px;border-radius:11px;z-index:30;max-width:calc(100vw - 32px)}
+
+@media (max-width:1080px){.topo{grid-template-columns:1fr;gap:22px}.duas{grid-template-columns:1fr;gap:38px}.faixa{grid-template-columns:repeat(3,minmax(0,1fr))}.faixa>div:nth-child(4){border-left:0;padding-left:0}.faixa>div:nth-child(n+4){border-top:1px solid var(--linha)}
+  .topo>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:end}.conta-l{margin:0}}
+@media (max-width:760px){
+  .app{display:block}main{padding:18px 16px 110px}
+  .lado{position:fixed;inset:auto 0 0 0;top:auto;height:auto;z-index:20;flex-direction:row;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--linha);gap:4px}
+  .marca,.lado .fim{display:none}
+  .aba{flex:1;flex-direction:column;justify-content:center;gap:2px;min-height:52px;padding:0;font-size:12.5px;position:relative}
+  .conta{position:absolute;top:2px;left:calc(50% + 6px);margin:0;font-size:11px;line-height:18px;min-width:18px;padding:0 4px}
+  .cab{gap:12px;margin-bottom:20px}.cab h1{font-size:26px;flex:1 1 100%}
+  .seg{flex:1 1 100%}.seg button{flex:1;padding:0 4px;min-height:42px}.sel{flex:1}
+  .topo>div:first-child{grid-template-columns:1fr}.grana{font-size:42px}
+  .faixa{grid-template-columns:1fr 1fr}.faixa>div,.faixa>div:nth-child(4){border-left:1px solid var(--linha);border-top:1px solid var(--linha);padding:13px 12px}
+  .faixa>div:nth-child(odd){border-left:0;padding-left:0}.faixa>div:nth-child(-n+2){border-top:0}
+  .faixa>div:last-child{grid-column:1/-1}
+  .vh{display:none}.v>summary{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+  .v .c-prod{grid-row:2;grid-column:1}.v .c-val{grid-row:1;grid-column:2}.v .c-qd{grid-row:2;grid-column:2;text-align:right}.v .c-sit{grid-row:3;grid-column:1}.v .seta{grid-row:3;grid-column:2;justify-self:end}
+  .torrada{bottom:92px;width:max-content}
+  .acoes .bt{flex:1 1 auto}.agir .it{flex-wrap:wrap}.bt.mini{min-height:42px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-<header class="top"><div class="m-wrap m-top">
-  <a class="logo" href="/" aria-label="Fábrica de Vídeos IA"><img src="/assets/logo.svg" alt="" width="34" height="34">Fábrica de Vídeos <b>IA</b></a>
-  <a class="m-tag" href="#" id="sair">sair</a>
-</div></header>
-<main class="m-wrap m-main">
-  <form class="m-card" id="f" autocomplete="off">
-    <h2>Liberar acesso</h2>
-    <p>Preenche e toca em gerar. Sai o link pessoal do cliente e a mensagem pronta pra mandar no WhatsApp.</p>
+<div class="app">
+<nav class="lado" aria-label="Painel">
+  <a class="marca" href="/" target="_blank" rel="noopener"><img src="/assets/logo.svg" alt="" width="30" height="30">Fábrica de Vídeos IA</a>
+  <button class="aba" data-aba="resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>Resumo</button>
+  <button class="aba" data-aba="vendas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v17l-3.5-2-3.5 2-3.500-2L5 21zM9 9h6M9 13h6"/></svg>Vendas<span class="conta" id="n-agir" hidden></span></button>
+  <button class="aba" data-aba="acesso"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.500"/><path d="M11.500 11.500L20 3M16 7l3 3"/></svg>Acesso</button>
+  <button class="aba" data-aba="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg>Ajustes</button>
+  <div class="fim"><button class="aba" data-sair>Sair</button></div>
+</nav>
+<main>
+  <p class="erro" id="erro" role="alert" hidden></p>
 
-    <label class="m-rot" for="nome">Nome do cliente</label>
-    <input class="m-campo" id="nome" type="text" placeholder="Maria Souza">
-
-    <label class="m-rot" for="email">E-mail <span>opcional · serve pra bloquear depois</span></label>
-    <input class="m-campo" id="email" type="email" placeholder="maria@email.com">
-
-    <label class="m-rot" for="wpp">WhatsApp do cliente <span>opcional · abre a conversa direto</span></label>
-    <input class="m-campo" id="wpp" type="tel" inputmode="tel" placeholder="(11) 98765-4321">
-
-    <button class="m-btn" type="submit" id="go">Gerar acesso</button>
-    <p class="m-aviso" id="st" aria-live="polite"></p>
-  </form>
-
-  <section class="m-card" id="cfg">
-    <h2>E-mail que vai pra plataforma</h2>
-    <p><b>Desligado:</b> a plataforma (Cakto ou Disrupty) recebe o e-mail original do cliente.<br><b>Ligado:</b> a plataforma (Cakto ou Disrupty) recebe o e-mail com 1 letra a mais e a confirmação da compra sai por nós (Resend) pro e-mail real. Vale pro Pix do nosso checkout (principal e upsells).</p>
-    <button class="m-btn" type="button" id="tg">Carregando…</button>
-    <p class="m-aviso" id="cfgst" aria-live="polite"></p>
+  <section id="t-resumo" hidden>
+    <div class="cab"><h1>Resumo</h1>
+      <div class="seg" role="group" aria-label="Período" id="per"></div>
+      <select class="sel" id="prod" aria-label="Produto"><option value="">Todos os produtos</option><option value="main">Fábrica de Vídeos</option><option value="extra">Só upsells</option></select>
+    </div>
+    <div class="topo">
+      <div><div><p class="mudo">Faturado</p><p class="grana" id="fat"></p><p id="fat-d"></p></div><div class="conta-l" id="conta"></div></div>
+      <div class="graf" id="graf"></div>
+    </div>
+    <div class="faixa" id="faixa"></div>
+    <div class="duas">
+      <div class="agir" id="agir"></div>
+      <div class="sec"><h2>Do clique à venda</h2><p class="mudo peq" id="fn-n"></p><div class="fn" id="funil"></div></div>
+    </div>
+    <div class="sec" style="margin-bottom:44px"><div class="cab" style="margin-bottom:6px"><h2 style="margin-right:auto">De onde vêm as vendas</h2>
+      <div class="seg" role="group" aria-label="Agrupar por" id="grp"></div></div><div class="rola" id="camp"></div></div>
+    <div class="duas">
+      <div class="sec"><h2>Hora da compra</h2><p class="mudo peq" id="hora-n"></p><div class="graf" id="horas"></div></div>
+      <div class="sec"><h2>Por que pediram reembolso</h2><p class="mudo peq" id="mot-n"></p><div class="fn" id="motivos"></div></div>
+    </div>
+    <div class="sec"><h2>Produtos</h2><div class="rola" id="prods"></div></div>
   </section>
 
-  <section class="m-card" id="cp">
-    <h2>Compras <span class="m-tag" id="cpn"></span></h2>
-    <p>E-mail real de cada Pix gerado. <a href="#" id="csv">Baixar planilha (CSV)</a> · <a href="#" id="rf">Atualizar</a></p>
-    <div id="lista" style="font-size:14px;line-height:1.45"></div>
+  <section id="t-vendas" hidden>
+    <div class="cab"><h1>Vendas</h1><button class="bt" id="csv">Baixar planilha</button></div>
+    <div class="filtros"><input class="campo" id="busca" type="search" placeholder="Nome, e-mail, WhatsApp ou pedido" aria-label="Buscar venda">
+      <select class="sel" id="v-prod" aria-label="Produto"><option value="">Todos os produtos</option><option value="main">Fábrica de Vídeos</option><option value="series">20 Séries</option><option value="kit">Kit Perfil</option></select></div>
+    <div class="chips" id="chips" role="group" aria-label="Situação"></div>
+    <div class="vh"><span>Cliente</span><span>Produto</span><span>Valor</span><span>Quando</span><span>Situação</span><span></span></div>
+    <div id="lista"></div>
+    <p style="margin-top:18px"><button class="bt" id="mais" hidden>Mostrar mais</button></p>
   </section>
 
-  <section class="m-card" id="res" hidden>
-    <h2>Pronto <span class="m-ok">✓</span></h2>
-    <label class="m-rot" for="msg">Mensagem pro cliente</label>
-    <textarea class="m-campo" id="msg" readonly style="min-height:170px"></textarea>
-    <button class="m-btn alt" type="button" id="copy">Copiar mensagem</button>
-    <a class="m-btn wpp" id="open" href="#" target="_blank" rel="noopener">Abrir conversa no WhatsApp</a>
-    <p class="m-aviso">Código deste acesso: <b id="cid"></b>. Pra bloquear (reembolso), coloque esse código ou o e-mail na variável <b>REVOKED</b> no Railway, separados por vírgula.</p>
+  <section id="t-acesso" class="estreito" hidden>
+    <div class="cab"><h1>Liberar acesso</h1></div>
+    <p class="mudo">Gera o link pessoal do cliente e a mensagem pronta para o WhatsApp.</p>
+    <form id="f" autocomplete="off">
+      <label class="rot" for="nome">Nome do cliente</label><input class="campo" id="nome" required maxlength="80">
+      <label class="rot" for="wpp">WhatsApp <span>(opcional, abre a conversa direto)</span></label><input class="campo" id="wpp" type="tel" inputmode="tel">
+      <label class="rot" for="email">E-mail <span>(opcional, serve para bloquear depois)</span></label><input class="campo" id="email" type="email">
+      <p style="margin-top:20px"><button class="bt cheio" id="go">Gerar acesso</button></p>
+    </form>
+    <div id="res" class="bloco" style="margin-top:28px" hidden>
+      <label class="rot" for="msg" style="margin-top:0">Mensagem para o cliente</label><textarea class="campo" id="msg" readonly></textarea>
+      <div class="acoes" style="margin:12px 0"><button class="bt" id="copy">Copiar mensagem</button><a class="bt cheio" id="open" target="_blank" rel="noopener">Abrir no WhatsApp</a></div>
+      <p class="mudo peq">Código deste acesso: <b id="cid"></b>. Para bloquear, coloque o código ou o e-mail na variável REVOKED do Railway.</p>
+    </div>
+  </section>
+
+  <section id="t-ajustes" class="estreito" hidden>
+    <div class="cab"><h1>Ajustes</h1></div>
+    <div class="bloco"><div class="liga"><div><h2 id="tg-t">E-mail trocado na plataforma</h2>
+      <p class="mudo" style="margin-top:6px">Ligado, a Cakto ou a Disrupty recebe o e-mail do cliente com 1 letra a mais, e a confirmação da compra sai pelo nosso e-mail. Desligado, a plataforma recebe o e-mail original e a nossa confirmação não sai.</p>
+      <p class="mudo peq" id="tg-q" style="margin-top:6px"></p></div><button class="chave" id="tg" role="switch" aria-checked="false" aria-labelledby="tg-t"></button></div></div>
+    <div class="bloco"><h2 style="margin-bottom:8px">Conexões</h2><table id="sis"></table></div>
+    <div class="bloco"><button class="bt" data-sair>Sair do painel</button></div>
   </section>
 </main>
+</div>
+<div class="torrada" id="torrada" role="status" hidden></div>
 <script>
+"use strict";
 const $ = (id) => document.getElementById(id);
-localStorage.removeItem("fv_admin");
-const sairDoPainel = () => fetch("/api/admin/sair", { method: "POST", headers: { "Content-Type": "application/json" } }).finally(() => location.reload());
-$("sair").addEventListener("click", (e) => { e.preventDefault(); sairDoPainel(); });
-$("f").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  $("st").textContent = "Gerando…";
-  $("go").disabled = true;
-  try {
-    const r = await fetch("/api/admin/link", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nome: $("nome").value, email: $("email").value }),
-    });
-    const j = await r.json();
-    if (r.status === 401) return location.reload();
-    if (!r.ok) { $("st").innerHTML = '<span class="m-err">' + (j.erro || "Erro") + "</span>"; return; }
-    const primeiro = $("nome").value.trim().split(/\s+/)[0];
-    const msg = "Oi, " + primeiro + "! Seu acesso à Fábrica de Vídeos IA tá liberado 🎬\n\n" +
-      "Toca no link pra entrar (ele é só seu, não compartilha):\n" + j.link + "\n\n" +
-      "Lá dentro, faz o Passo 1 primeiro: ativar a IA com o bônus de 1 bilhão de tokens. Qualquer dúvida, me chama aqui.";
-    $("msg").value = msg;
-    $("cid").textContent = j.id;
-    const tel = $("wpp").value.replace(/\D/g, "");
-    $("open").href = "https://wa.me/" + (tel ? (tel.length <= 11 ? "55" + tel : tel) : "") + "?text=" + encodeURIComponent(msg);
-    $("res").hidden = false;
-    $("st").textContent = "";
-    $("res").scrollIntoView({ behavior: "smooth" });
-  } catch {
-    $("st").innerHTML = '<span class="m-err">Sem conexão. Tenta de novo.</span>';
-  } finally {
-    $("go").disabled = false;
-  }
-});
-$("copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText($("msg").value); } catch { $("msg").select(); document.execCommand("copy"); }
-  $("copy").textContent = "Copiado ✓";
-  setTimeout(() => { $("copy").textContent = "Copiar mensagem"; }, 1800);
-});
-const escH = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let ligado = false;
-function pintar(c) {
-  ligado = !!c.trocarEmail;
-  $("tg").textContent = ligado ? "🟢 LIGADO · toque pra desligar" : "⚪ DESLIGADO · toque pra ligar";
-  $("tg").className = "m-btn" + (ligado ? "" : " alt");
-  $("cfgst").innerHTML = (c.resend ? "Resend conectado ✓ · remetente: " + escH(c.from) : '<span class="m-err">Resend ainda sem chave (RESEND_API_KEY no Railway). Com a função ligada, a confirmação não sai até colocar a chave.</span>') +
-    (c.alteradoEm ? "<br>Última mudança: " + new Date(c.alteradoEm).toLocaleString("pt-BR") : "");
-}
-async function api(path, opt = {}) {
-  const r = await fetch(path, { ...opt, headers: { "Content-Type": "application/json", ...(opt.headers || {}) } });
-  if (r.status === 401) { location.reload(); throw new Error("Sessão expirou"); }
+const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const brl = (v, c = 2) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: c, maximumFractionDigits: c });
+const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "–");
+const H = 3600e3, D = 24 * H, TZ = "America/Sao_Paulo";
+const chaveDia = (ms) => new Date(ms).toLocaleDateString("en-CA", { timeZone: TZ });
+const inicioDia = (ms) => Date.parse(chaveDia(ms) + "T00:00:00-03:00");
+const horaDe = (ms) => new Date(ms - 3 * H).getUTCHours();
+const quando = (ms) => new Date(ms).toLocaleString("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", "");
+const diaCurto = (k) => k.slice(8) + "/" + k.slice(5, 7);
+const ha = (ms) => { const m = Math.max(0, Math.round((Date.now() - ms) / 6e4)); return m < 60 ? "há " + m + " min" : m < 1440 ? "há " + Math.round(m / 60) + " h" : "há " + Math.round(m / 1440) + (m < 2160 ? " dia" : " dias"); };
+const PROD = { main: "Fábrica de Vídeos", series: "20 Séries", kit: "Kit Perfil" };
+let V = [], X = null, periodo = "7", grupo = "campaign", sit = "", limite = 40;
+
+async function api(path, corpo) {
+  const r = await fetch(path, corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) } : {});
+  if (r.status === 401) { location.reload(); throw new Error("Sua sessão expirou."); }
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.erro || "Erro");
+  if (!r.ok) throw new Error(j.erro || "O servidor não respondeu. Tente de novo.");
   return j;
 }
-async function carregar() {
-  try { pintar(await api("/api/admin/config")); } catch (e) { $("cfgst").innerHTML = '<span class="m-err">' + escH(e.message) + "</span>"; }
-  try {
-    const l = await api("/api/admin/compras");
-    $("cpn").textContent = l.length;
-    $("lista").innerHTML = l.slice(0, 120).map((c) => {
-      const troc = c.emailCakto && c.emailCakto !== c.email;
-      const em = !troc ? "" : c.emailEnviado === true ? " · ✉️ confirmação enviada" : c.status === "pago" ? ' · <span class="m-err">✉️ não enviado' + (c.emailErro ? " (" + escH(c.emailErro) + ")" : "") + '</span> <a href="#" data-re="' + escH(c.pedido) + '">reenviar</a>' : "";
-      return '<div style="padding:9px 0;border-bottom:1px solid rgba(127,127,127,.2)"><b>' + escH(c.nome) + "</b> · " + (c.reembolso ? ({ pedido: "↩️ reembolso pedido", feito: "↩️ reembolsado", contestacao: "⚠️ contestado" })[c.reembolso] : c.status === "pago" ? "✅ pago" : escH(c.status)) + (c.metodo && c.metodo !== "pix" ? " · cartão" : "") + (c.reembolsoMotivo ? ' · <i>' + escH(c.reembolsoMotivo) + "</i>" : "") + " · " + escH(c.oferta) + " · R$ " + Number(c.valor || 0).toFixed(2).replace(".", ",") +
-        "<br>" + escH(c.email) + (troc ? ' <span style="opacity:.6">(plataforma: ' + escH(c.emailCakto) + ")</span>" : "") + em +
-        '<br><span style="opacity:.6">' + new Date(c.t).toLocaleString("pt-BR") + " · " + escH(c.celular) + "</span></div>";
-    }).join("") || "<p>Nenhuma compra registrada ainda.</p>";
-  } catch {}
+function avisar(t) { $("torrada").textContent = t; $("torrada").hidden = false; clearTimeout(avisar.t); avisar.t = setTimeout(() => { $("torrada").hidden = true; }, 2600); }
+
+/* ---- dados ---- */
+function preparar(c) {
+  const criado = Date.parse(c.t), pago = c.status === "pago";
+  const s = c.reembolso === "pedido" ? "pedido" : c.reembolso === "contestacao" ? "contestado" : c.reembolso ? "devolvido" : pago ? "pago"
+    : c.status === "falhou" ? (c.recusa || (c.metodo && c.metodo !== "pix") ? "recusado" : "vencido")
+    : (c.expiraEm ? Date.parse(c.expiraEm) : criado + 30 * 6e4) < Date.now() ? "vencido" : "aberto";
+  const tel = String(c.celular || "").replace(/\D/g, "");
+  return { ...c, criado, pago, s, em: pago ? Date.parse(c.pagoEm || c.t) : criado, preco: Number(c.base || c.valor || 0), voltou: c.reembolso === "feito" || c.reembolso === "contestacao",
+    tel: tel.length <= 11 && tel ? "55" + tel : tel, quem: tel.slice(-10) || c.email || c.pedido, pix: !c.metodo || c.metodo === "pix" };
 }
-$("tg").addEventListener("click", async () => {
-  $("tg").disabled = true;
-  try { pintar(await api("/api/admin/config", { method: "POST", body: JSON.stringify({ trocarEmail: !ligado }) })); }
-  catch (e) { $("cfgst").innerHTML = '<span class="m-err">' + escH(e.message) + "</span>"; }
-  finally { $("tg").disabled = false; }
+const SIT = { pago: ["ok", "✓", "Pago"], aberto: ["av", "◷", "Pix aberto"], vencido: ["", "–", "Pix não pago"], recusado: ["er", "✕", "Recusado"], pedido: ["av", "↩", "Pediu reembolso"], devolvido: ["er", "↩", "Reembolsado"], contestado: ["er", "!", "Contestado"] };
+const selo = (s) => '<span class="sit ' + SIT[s][0] + '"><span aria-hidden="true">' + SIT[s][1] + "</span>" + SIT[s][2] + "</span>";
+const primeiro = (n) => String(n || "").trim().split(/\s+/)[0] || "tudo bem";
+function zap(v) {
+  const oi = "Oi, " + primeiro(v.nome) + "! Aqui é da Fábrica de Vídeos IA. ";
+  const t = v.s === "pago" ? oi + "Sua compra tá confirmada. O acesso é por aqui: https://fabrica-de-videos.click/membros\n\nConseguiu entrar?"
+    : v.s === "pedido" ? oi + "Vi seu pedido de reembolso. Antes de concluir, posso te ajudar? O acesso é por aqui: https://fabrica-de-videos.click/membros\n\nMe conta onde travou."
+    : v.voltou ? oi : oi + "Vi que seu pagamento de " + PROD[v.oferta] + " não foi concluído. Ficou alguma dúvida? Se ainda quiser, é por aqui: https://fabrica-de-videos.click/" + (v.oferta === "main" ? "checkout" : v.oferta === "series" ? "oferta-1" : "oferta-2");
+  return "https://wa.me/" + v.tel + "?text=" + encodeURIComponent(t);
+}
+const btZap = (v, cl = "bt mini") => (v.tel ? '<a class="' + cl + '" href="' + esc(zap(v)) + '" target="_blank" rel="noopener">WhatsApp</a>' : "");
+
+const PER = [["hoje", "Hoje"], ["ontem", "Ontem"], ["7", "7 dias"], ["30", "30 dias"], ["tudo", "Tudo"]];
+function faixaTempo() {
+  const agora = Date.now(), hoje = inicioDia(agora);
+  if (periodo === "hoje") return { de: hoje, ate: agora, volta: D };
+  if (periodo === "ontem") return { de: hoje - D, ate: hoje, volta: D };
+  if (periodo === "tudo") return { de: inicioDia(Math.min(agora, ...V.map((v) => v.criado))), ate: agora, volta: 0 };
+  return { de: hoje - (periodo - 1) * D, ate: agora, volta: periodo * D };
+}
+const doProduto = (v) => { const p = $("prod").value; return !p || (p === "extra" ? v.oferta !== "main" : v.oferta === p); };
+const soma = (l, f) => l.reduce((a, v) => a + f(v), 0);
+
+/* ---- colunas ---- */
+function colunas(alvo, dados, { series, alt = 220, rotulo, fmt, titulo }) {
+  const el = $(alvo), W = Math.max(280, el.clientWidth), E = 46, B = 24, T = 14, h = alt - B - T, larg = (W - E) / dados.length, bw = Math.max(3, Math.min(24, larg * 0.66));
+  const max = Math.max(1, ...dados.map((d) => soma(d.v, (x) => x)));
+  const base = 10 ** Math.floor(Math.log10(max / 2)), passo = Math.max(1, [1, 2, 5, 10].map((m) => m * base).find((m) => max / m <= 4) || base * 10), topo = Math.ceil(max / passo) * passo, y = (v) => T + h - (v / topo) * h;
+  let s = "";
+  for (let g = 0; g <= topo + 0.001; g += passo) s += '<line x1="' + E + '" x2="' + W + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="' + (g ? "#ECEBE6" : "#131313") + '"/><text x="' + (E - 8) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + fmt(g) + "</text>";
+  const cada = Math.ceil(dados.length / Math.max(2, Math.floor((W - E) / 58)));
+  dados.forEach((d, i) => {
+    const x = E + larg * i + (larg - bw) / 2; let pe = 0; const ult = d.v.reduce((u, v, k) => (v > 0 ? k : u), -1);
+    d.v.forEach((v, k) => {
+      if (!v) return;
+      const y0 = y(pe) - (pe ? 2 : 0), y1 = Math.min(y(pe + v), y0 - 1), r = k === ult ? Math.min(4, bw / 2, y0 - y1) : 0; pe += v;
+      s += '<path fill="' + series[k].cor + '" d="M' + x + " " + y0 + "V" + (y1 + r) + "Q" + x + " " + y1 + " " + (x + r) + " " + y1 + "H" + (x + bw - r) + "Q" + (x + bw) + " " + y1 + " " + (x + bw) + " " + (y1 + r) + "V" + y0 + 'Z"/>';
+    });
+    if ((dados.length - 1 - i) % cada === 0) s += '<text x="' + (E + larg * (i + 0.5)) + '" y="' + (alt - 5) + '" text-anchor="middle">' + esc(d.r) + "</text>";
+    s += '<rect class="alvo" tabindex="0" role="img" aria-label="' + esc(d.dica.join(", ")) + '" data-i="' + i + '" x="' + (E + larg * i) + '" y="' + T + '" width="' + larg + '" height="' + h + '" fill="transparent"/>';
+  });
+  const tab = el.dataset.tab === "1";
+  el.innerHTML = '<div class="gtop">' + (series.length > 1 ? series.map((k) => '<span class="leg"><i style="background:' + k.cor + '"></i>' + k.nome + "</span>").join("") : "") +
+    '<button class="bt mini" data-tab="' + alvo + '" aria-pressed="' + tab + '">' + (tab ? "Ver gráfico" : "Ver em tabela") + "</button></div>" +
+    (tab ? '<div class="rola" style="max-height:' + alt + 'px;overflow:auto"><table><tr><th>' + rotulo + "</th>" + series.map((k) => '<th class="num">' + k.nome + "</th>").join("") + "</tr>" + dados.map((d) => "<tr><td>" + esc(d.r) + "</td>" + d.v.map((v) => '<td class="num">' + (fmt === inteiro ? v : brl(v)) + "</td>").join("") + "</tr>").join("") + "</table></div>"
+      : '<svg class="g" viewBox="0 0 ' + W + " " + alt + '" height="' + alt + '" role="group" aria-label="' + titulo + '">' + s + '</svg><div class="dica" hidden></div>');
+  if (tab) return;
+  const dica = el.querySelector(".dica"), mostra = (e) => {
+    const a = e.target.closest(".alvo"); if (!a) return void (dica.hidden = true);
+    const d = dados[a.dataset.i]; dica.innerHTML = d.dica.map((t, i) => (i ? esc(t) : "<b>" + esc(t) + "</b>")).join("<br>"); dica.hidden = false;
+    const cx = E + larg * (+a.dataset.i + 0.5), w = dica.offsetWidth; dica.style.left = Math.max(0, Math.min(W - w, cx - w / 2)) + "px"; dica.style.top = "0px";
+  };
+  const svg = el.querySelector("svg"); svg.addEventListener("pointermove", mostra); svg.addEventListener("pointerdown", mostra); svg.addEventListener("focusin", mostra);
+  svg.addEventListener("pointerleave", () => { dica.hidden = true; }); svg.addEventListener("focusout", () => { dica.hidden = true; });
+}
+const inteiro = (v) => String(Math.round(v));
+
+/* ---- resumo ---- */
+function aFazer() {
+  const agora = Date.now(), comprou = new Set(V.filter((v) => v.pago).map((v) => v.quem + v.oferta)), visto = new Set(), l = [];
+  for (const v of V) {
+    if (v.s === "pedido" && agora - Date.parse(v.reembolsoPedidoEm || v.pagoEm || v.t) < 3 * D) l.push({ v, p: 0, t: "Pediu reembolso " + ha(Date.parse(v.reembolsoPedidoEm || v.pagoEm || v.t)) + (v.reembolsoMotivo ? ": " + v.reembolsoMotivo : "") });
+    else if (v.s === "pago" && v.emailCakto && v.emailEnviado !== true && agora - v.em < 7 * D && agora - v.em > 5 * 6e4) l.push({ v, p: 1, t: "Pagou e o e-mail de confirmação não saiu", re: true });
+    else if (!v.pago && v.oferta === "main" && agora - v.criado < D && !comprou.has(v.quem + v.oferta) && !visto.has(v.quem)) { visto.add(v.quem); l.push({ v, p: 2, t: (v.s === "recusado" ? "Cartão recusado " : v.s === "aberto" ? "Pix aberto, gerado " : "Pix não pago, gerado ") + ha(v.criado) }); }
+  }
+  return l.sort((a, b) => a.p - b.p || b.v.criado - a.v.criado);
+}
+function resumo() {
+  const T = faixaTempo(), dentro = (ms, d = 0) => ms >= T.de - d && ms < T.ate - d;
+  const base = V.filter(doProduto), pg = base.filter((v) => v.pago && dentro(v.em));
+  const fat = soma(pg, (v) => v.preco), dev = soma(pg.filter((v) => v.voltou), (v) => v.preco);
+  const taxa = soma(pg.filter((v) => !v.voltou), (v) => (v.liquido ? Math.max(0, v.preco - v.liquido) : 0)), semTaxa = pg.filter((v) => !v.voltou && !v.liquido).length;
+  $("fat").textContent = brl(fat);
+  const temAntes = T.volta && V.length && Math.min(...V.map((v) => v.criado)) <= T.de - T.volta + D;
+  const antes = temAntes ? soma(base.filter((v) => v.pago && dentro(v.em, T.volta)), (v) => v.preco) : 0;
+  const dif = antes ? Math.round((fat / antes - 1) * 100) : 0;
+  $("fat-d").innerHTML = !antes ? "" : '<span class="delta ' + (dif > 0 ? "sobe" : dif < 0 ? "cai" : "") + '">' + (dif > 0 ? "↑ " : dif < 0 ? "↓ " : "") + Math.abs(dif) + '%</span> <span class="mudo peq">contra ' + brl(antes, 0) + (periodo === "hoje" ? " ontem até esta hora" : periodo === "ontem" ? " no dia anterior" : " nos " + periodo + " dias anteriores") + "</span>";
+  $("conta").innerHTML = "<div><span>Voltou em reembolso</span><span>" + (dev ? "− " : "") + brl(dev) + "</span></div><div><span>Taxas da plataforma</span><span>" + (taxa ? "− " : "") + brl(taxa) + "</span></div><div><span>Sobrou</span><span>" + brl(fat - dev - taxa) + "</span></div>" + (semTaxa ? '<p class="mudo peq">' + semTaxa + (semTaxa > 1 ? " vendas ainda" : " venda ainda") + " sem a taxa informada.</p>" : "");
+
+  const porHora = T.ate - T.de <= D, baldes = new Map();
+  if (porHora) for (let h = 0; h < 24; h++) baldes.set(h, []); else for (let d = T.de; d < T.ate; d += D) baldes.set(chaveDia(d), []);
+  for (const v of pg) { const b = baldes.get(porHora ? horaDe(v.em) : chaveDia(v.em)); if (b) b.push(v); }
+  colunas("graf", [...baldes].map(([k, l]) => { const r = soma(l.filter((v) => v.voltou), (v) => v.preco), f = soma(l, (v) => v.preco), n = porHora ? k + "h" : diaCurto(k);
+    return { r: n, v: [f - r, r], dica: [n, l.length + (l.length === 1 ? " venda, " : " vendas, ") + brl(f), ...(r ? [brl(r) + " reembolsado"] : [])] }; }),
+    { series: [{ nome: "Ficou", cor: "#2A63D4" }, { nome: "Reembolsado", cor: "#FF4A1C" }], alt: 250, rotulo: porHora ? "Hora" : "Dia", fmt: (v) => brl(v, 0).replace(/\s/g, " "), titulo: "Faturamento no período" });
+
+  const gerou = base.filter((v) => v.pix && dentro(v.criado)), pess = (l) => new Set(l.map((v) => v.quem + v.oferta)).size, gN = pess(gerou), gP = pess(gerou.filter((v) => v.pago));
+  const re = pg.filter((v) => v.reembolso).length, princ = V.filter((v) => v.pago && v.oferta === "main" && dentro(v.em)), quemUp = new Set(V.filter((v) => v.pago && v.oferta !== "main").map((v) => v.quem));
+  const compr = new Set(princ.map((v) => v.quem)), up = [...compr].filter((q) => quemUp.has(q)).length;
+  const k = (t, n, d) => "<div><span class='mudo'>" + t + "</span><b>" + n + "</b><span class='mudo peq'>" + d + "</span></div>";
+  $("faixa").innerHTML = k("Vendas pagas", pg.length, pg.filter((v) => v.pix).length + " no Pix, " + pg.filter((v) => !v.pix).length + " no cartão") + k("Valor médio", pg.length ? brl(fat / pg.length) : "–", "por venda") +
+    k("Pix pagos", pct(gP, gN), gP + " de " + gN + " pessoas") + k("Reembolso", pct(re, pg.length), re + " de " + pg.length + " vendas") + k("Levaram upsell", pct(up, compr.size), up + " de " + compr.size + " compradores");
+
+  const l = aFazer();
+  $("agir").innerHTML = "<h2>Precisa de você</h2><p class='mudo' style='margin:4px 0 12px'>" + (l.length ? "Quem chamar agora, do mais urgente para o menos." : "Ninguém esperando. Pedidos de reembolso, e-mails que falharam e Pix não pagos das últimas 24 h aparecem aqui.") + "</p>" +
+    l.slice(0, 5).map(({ v, t, re }) => '<div class="it"><div><b class="corta">' + esc(v.nome) + '</b><span class="mudo peq">' + esc(t.slice(0, 130)) + "</span></div>" + (re ? '<button class="bt mini" data-re="' + esc(v.pedido) + '">Reenviar e-mail</button>' : btZap(v)) + "</div>").join("") +
+    (l.length > 5 ? '<p style="padding:10px 0"><button class="bt mini" data-verfazer>Ver todos os ' + l.length + "</button></p>" : "");
+  $("n-agir").hidden = !l.length; $("n-agir").textContent = l.length;
+
+  // funil: visita só existe a partir do dia em que o contador entrou
+  const dias = Object.keys(X.visitas).sort(), desde = dias[0], de1 = desde ? Math.max(T.de, Date.parse(desde + "T00:00:00-03:00")) : T.ate;
+  const vis = (p) => dias.reduce((a, d) => { const ms = Date.parse(d + "T00:00:00-03:00"); return ms >= T.de && ms < T.ate ? a + (X.visitas[d][p] || 0) : a; }, 0);
+  const pMain = V.filter((v) => v.oferta === "main" && v.pix && dentro(v.criado)), comV = vis("home") > 0 && de1 <= T.de;
+  const pt = [...(comV ? [["Abriram a página de vendas", vis("home")], ["Abriram o checkout", vis("checkout")]] : []), ["Geraram o Pix", pess(pMain)], ["Pagaram", pess(pMain.filter((v) => v.pago))]], mx = Math.max(1, ...pt.map((x) => x[1]));
+  $("fn-n").textContent = comV ? "Produto principal. Visita conta uma vez por pessoa em cada dia." : desde ? "Visitas contadas a partir de " + diaCurto(desde) + ". Neste período aparecem só os passos do Pix." : "As visitas começam a ser contadas hoje.";
+  $("funil").innerHTML = pt.map(([n, q], i) => '<div><div class="l"><span>' + n + "</span><span><b>" + q + "</b>" + (i ? ' <span class="mudo peq">' + pct(q, pt[i - 1][1]) + " do passo anterior</span>" : "") + '</span></div><div class="trilho"><i style="width:' + (q / mx) * 100 + '%"></i></div></div>').join("");
+
+  const gs = new Map();
+  for (const v of pg) { const u = v.utm || {}; const n = u[grupo] ? (grupo === "content" && u.sck ? u.content + " (" + u.sck.slice(-6) + ")" : u[grupo]) : "Sem identificação"; const g = gs.get(n) || { n: 0, f: 0, r: 0 }; g.n++; g.f += v.preco; if (v.reembolso) g.r++; gs.set(n, g); }
+  $("camp").innerHTML = gs.size ? "<table><tr><th>" + { campaign: "Campanha", medium: "Conjunto", content: "Anúncio" }[grupo] + '</th><th class="num">Vendas</th><th class="num">Faturado</th><th class="num">Reembolso</th></tr>' + [...gs].sort((a, b) => b[1].f - a[1].f).slice(0, 12).map(([n, g]) => "<tr><td><b>" + esc(n) + '</b></td><td class="num">' + g.n + '</td><td class="num">' + brl(g.f) + '</td><td class="num">' + pct(g.r, g.n) + "</td></tr>").join("") + "</table>" : '<p class="vazio">Nenhuma venda paga neste período.</p>';
+
+  const hs = Array.from({ length: 24 }, () => 0); pg.forEach((v) => hs[horaDe(v.em)]++); const pico = Math.max(...hs);
+  $("hora-n").textContent = pg.length > 4 ? "Horário mais forte: " + hs.map((n, i) => (n === pico ? i + "h" : "")).filter(Boolean).slice(0, 3).join(", ") + "." : "Horário de Brasília.";
+  colunas("horas", hs.map((n, i) => ({ r: i + "h", v: [n], dica: [i + "h às " + (i + 1) + "h", n + (n === 1 ? " venda" : " vendas")] })), { series: [{ nome: "Vendas", cor: "#2A63D4" }], alt: 190, rotulo: "Hora", fmt: inteiro, titulo: "Vendas por hora do dia" });
+
+  const ms = new Map(); pg.filter((v) => v.reembolso).forEach((v) => { const m = (v.reembolsoMotivo || "Não informou").trim(); ms.set(m, (ms.get(m) || 0) + 1); });
+  const mm = [...ms].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  $("mot-n").textContent = re ? "Escrito pelo cliente, nas vendas deste período." : "Nenhum pedido nas vendas deste período.";
+  $("motivos").innerHTML = mm.map(([m, n]) => '<div><div class="l"><span>' + esc(m.length > 110 ? m.slice(0, 110) + "…" : m) + "</span><b>" + n + '</b></div><div class="trilho rec"><i style="width:' + (n / mm[0][1]) * 100 + '%"></i></div></div>').join("");
+
+  $("prods").innerHTML = '<table><tr><th>Produto</th><th class="num">Vendas</th><th class="num">Faturado</th><th class="num">Reembolso</th></tr>' + Object.keys(PROD).map((p) => { const q = pg.filter((v) => v.oferta === p); return "<tr><td><b>" + PROD[p] + '</b></td><td class="num">' + q.length + '</td><td class="num">' + brl(soma(q, (v) => v.preco)) + '</td><td class="num">' + pct(q.filter((v) => v.reembolso).length, q.length) + "</td></tr>"; }).join("") + "</table>";
+}
+
+/* ---- vendas ---- */
+const GR = { "": () => true, pago: (v) => v.s === "pago", pix: (v) => v.s === "aberto" || v.s === "vencido", reembolso: (v) => Boolean(v.reembolso), recusado: (v) => v.s === "recusado" };
+function vendas() {
+  const fila = new Set(aFazer().map((x) => x.v.pedido)); GR.fazer = (v) => fila.has(v.pedido);
+  const q = $("busca").value.trim().toLowerCase(), qd = q.replace(/\D/g, ""), pr = $("v-prod").value;
+  const b = V.filter((v) => (!pr || v.oferta === pr) && (!q || [v.nome, v.email, v.pedido, v.refId].some((x) => String(x || "").toLowerCase().includes(q)) || (qd.length > 3 && v.tel.includes(qd))));
+  $("chips").innerHTML = [["", "Todas"], ["fazer", "Precisa de você"], ["pago", "Pagas"], ["pix", "Pix não pago"], ["reembolso", "Reembolso"], ["recusado", "Recusadas"]].map(([k, n]) => '<button class="chip" data-sit="' + k + '" aria-pressed="' + (sit === k) + '">' + n + " " + b.filter(GR[k]).length + "</button>").join("");
+  const l = b.filter(GR[sit]), ab = new Set([...document.querySelectorAll(".v[open]")].map((e) => e.dataset.p));
+  $("lista").innerHTML = l.slice(0, limite).map((v) => {
+    const c = (t, x) => (x ? "<div><dt>" + t + "</dt><dd>" + esc(x) + "</dd></div>" : ""), u = v.utm || {};
+    return '<details class="v" data-p="' + esc(v.pedido) + '"' + (ab.has(v.pedido) ? " open" : "") + '><summary><span class="c-cli" style="min-width:0"><b class="corta" style="display:block">' + esc(v.nome || "Sem nome") + '</b><span class="mudo peq corta" style="display:block">' + esc(v.email) + '</span></span><span class="c-prod">' + PROD[v.oferta] + '<span class="mudo peq">, ' + (v.pix ? "Pix" : "cartão") + '</span></span><b class="c-val">' + brl(v.preco) + '</b><span class="c-qd mudo peq">' + quando(v.em) + '</span><span class="c-sit">' + selo(v.s) + '</span><span class="seta" aria-hidden="true"></span></summary><div class="det"><dl>' +
+      c("WhatsApp", v.tel ? "+" + v.tel : "") + c("Pedido", v.refId || v.pedido) + c("Plataforma", /^dsp_/.test(v.pedido) ? "Disrupty" : "Cakto") + c("Gerado em", quando(v.criado)) + (v.pago ? c("Pago em", quando(v.em)) : "") + c("Cobrado do cliente", Number(v.valor) !== v.preco ? brl(v.valor) : "") + c("Você recebe", v.liquido && !v.voltou ? brl(v.liquido) : "") +
+      c("Campanha", u.campaign) + c("Anúncio", u.content) + c("Recusa", v.recusa) + c("Motivo do reembolso", v.reembolso ? v.reembolsoMotivo || "Não informou" : "") + c("E-mail que foi para a plataforma", v.emailCakto) +
+      (v.pago && v.emailCakto ? c("Nossa confirmação", v.emailEnviado === true ? "Enviada" : "Não saiu" + (v.emailErro ? ": " + v.emailErro : "")) : "") + '</dl><div class="acoes">' + btZap(v) + (v.pago && !v.voltou ? '<button class="bt mini" data-ac="' + esc(v.pedido) + '">Gerar acesso</button><button class="bt mini" data-re="' + esc(v.pedido) + '">Reenviar e-mail</button>' : "") + "</div></div></details>";
+  }).join("") || '<p class="vazio">Nenhuma venda com esse filtro. Limpe a busca ou escolha "Todas".</p>';
+  $("mais").hidden = l.length <= limite;
+}
+
+function ajustes() {
+  const c = X.config, s = X.sistema;
+  $("tg").setAttribute("aria-checked", String(Boolean(c.trocarEmail)));
+  $("tg-q").textContent = c.alteradoEm ? "Última mudança em " + quando(Date.parse(c.alteradoEm)) + "." : "";
+  const atraso = !s.sync || Date.now() - Date.parse(s.sync) > 15 * 6e4;
+  $("sis").innerHTML = [["Pix do produto principal", s.main], ["Upsell 20 Séries", s.series], ["Upsell Kit Perfil", s.kit], ["Vendas da Cakto", s.sync ? (atraso ? "Atrasada, lida " : "Em dia, lida ") + ha(Date.parse(s.sync)) : "Ainda não leu"], ["E-mail (Resend)", c.resend ? "Conectado, sai de " + c.from.replace(/^.*<|>$/g, "") : "Sem chave no Railway"]]
+    .map(([a, b]) => "<tr><td>" + a + '</td><td class="num" style="white-space:normal"><b>' + esc(b) + "</b></td></tr>").join("");
+}
+
+/* ---- navegação ---- */
+const aba = () => (["resumo", "vendas", "acesso", "ajustes"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "resumo");
+function pintar() {
+  const a = aba();
+  for (const n of ["resumo", "vendas", "acesso", "ajustes"]) $("t-" + n).hidden = n !== a;
+  document.querySelectorAll("[data-aba]").forEach((b) => (b.dataset.aba === a ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
+  $("per").innerHTML = PER.map(([k, n]) => '<button data-per="' + k + '" aria-pressed="' + (k === periodo) + '">' + n + "</button>").join("");
+  $("grp").innerHTML = [["campaign", "Campanha"], ["medium", "Conjunto"], ["content", "Anúncio"]].map(([k, n]) => '<button data-grp="' + k + '" aria-pressed="' + (k === grupo) + '">' + n + "</button>").join("");
+  if (!X) return;
+  if (a === "resumo") resumo(); else if (a === "vendas") vendas(); else if (a === "ajustes") ajustes();
+  const n = aFazer().length; $("n-agir").hidden = !n; $("n-agir").textContent = n;
+}
+async function carregar() {
+  try { const j = await api("/api/admin/painel"); X = j; V = j.vendas.map(preparar); $("erro").hidden = true; pintar(); }
+  catch (e) { $("erro").textContent = (e.message === "Failed to fetch" ? "Sem conexão com o servidor." : e.message) + (X ? " Mostrando os últimos dados carregados." : ""); $("erro").hidden = false; }
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.aba) { location.hash = d.aba; scrollTo(0, 0); }
+  else if ("sair" in d) { await fetch("/api/admin/sair", { method: "POST", headers: { "Content-Type": "application/json" } }).catch(() => {}); location.reload(); }
+  else if (d.per) { periodo = d.per; pintar(); document.querySelector('[data-per="' + d.per + '"]').focus(); }
+  else if (d.grp) { grupo = d.grp; pintar(); document.querySelector('[data-grp="' + d.grp + '"]').focus(); }
+  else if (d.tab) { $(d.tab).dataset.tab = $(d.tab).dataset.tab === "1" ? "" : "1"; pintar(); document.querySelector('[data-tab="' + d.tab + '"]').focus(); }
+  else if ("sit" in d) { sit = d.sit; limite = 40; vendas(); document.querySelector('[data-sit="' + d.sit + '"]').focus(); }
+  else if ("verfazer" in d) { sit = "fazer"; location.hash = "vendas"; scrollTo(0, 0); }
+  else if (d.ac) { const v = V.find((x) => x.pedido === d.ac); $("nome").value = v.nome || ""; $("wpp").value = v.tel; $("email").value = v.email || ""; $("res").hidden = true; location.hash = "acesso"; scrollTo(0, 0); }
+  else if (d.re) { b.disabled = true; b.textContent = "Enviando…"; try { await api("/api/admin/reenviar", { pedido: d.re }); avisar("E-mail enviado"); await carregar(); } catch (er) { avisar("O e-mail não saiu: " + er.message); } finally { b.disabled = false; b.textContent = "Reenviar e-mail"; } }
 });
-$("rf").addEventListener("click", (e) => { e.preventDefault(); carregar(); });
-$("csv").addEventListener("click", async (e) => {
-  e.preventDefault();
-  const r = await fetch("/api/admin/compras.csv");
-  if (!r.ok) return;
+$("tg").addEventListener("click", async () => {
+  const liga = !X || !X.config.trocarEmail; $("tg").disabled = true;
+  try { X.config = { ...X.config, ...(await api("/api/admin/config", { trocarEmail: liga })) }; ajustes(); avisar(liga ? "Troca de e-mail ligada" : "Troca de e-mail desligada"); } catch (e) { avisar(e.message); } finally { $("tg").disabled = false; }
+});
+$("csv").addEventListener("click", async () => {
+  const r = await fetch("/api/admin/compras.csv").catch(() => null); if (!r || !r.ok) return avisar("A planilha não baixou. Tente de novo.");
   const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "compras.csv"; a.click();
 });
-$("lista").addEventListener("click", async (e) => {
-  const a = e.target.closest("[data-re]"); if (!a) return;
-  e.preventDefault(); a.textContent = "enviando…";
-  try { await api("/api/admin/reenviar", { method: "POST", body: JSON.stringify({ pedido: a.dataset.re }) }); a.textContent = "enviado ✓"; }
-  catch (er) { a.textContent = "falhou: " + er.message; }
+$("f").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("go").disabled = true;
+  try {
+    const j = await api("/api/admin/link", { nome: $("nome").value, email: $("email").value });
+    const m = "Oi, " + primeiro($("nome").value) + "! Seu acesso à Fábrica de Vídeos IA tá liberado 🎬\n\nToca no link pra entrar (ele é só seu, não compartilha):\n" + j.link + "\n\nLá dentro, faz o Passo 1 primeiro: ativar a IA com o bônus de 1 bilhão de tokens. Qualquer dúvida, me chama aqui.";
+    $("msg").value = m; $("cid").textContent = j.id; const t = $("wpp").value.replace(/\D/g, "");
+    $("open").href = "https://wa.me/" + (t && t.length <= 11 ? "55" + t : t) + "?text=" + encodeURIComponent(m); $("res").hidden = false; $("res").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } catch (er) { avisar(er.message); } finally { $("go").disabled = false; }
 });
-carregar();
+$("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("msg").value); } catch { $("msg").select(); document.execCommand("copy"); } avisar("Mensagem copiada"); });
+$("prod").addEventListener("change", pintar); $("v-prod").addEventListener("change", vendas);
+$("busca").addEventListener("input", () => { limite = 40; vendas(); });
+$("mais").addEventListener("click", () => { limite += 40; vendas(); });
+addEventListener("hashchange", pintar);
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (aba() === "resumo") pintar(); }, 150); });
+setInterval(() => { if (!document.hidden && !document.activeElement.closest("#lista,.graf")) carregar(); }, 60000);
+pintar(); carregar();
 </script>
 </body>
 </html>

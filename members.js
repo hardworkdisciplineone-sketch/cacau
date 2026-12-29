@@ -21,6 +21,7 @@ const ADM_COOKIE = "fv_adm";
 const ADM_HORAS = 12;
 const tentativas = new Map(); // ip -> { n, ate }
 const compras = require("./compras");
+const disrupty = require("./disrupty");
 
 function b64(buf) { return Buffer.from(buf).toString("base64url"); }
 function sign(data) { return crypto.createHmac("sha256", SECRET).update(data).digest("base64url").slice(0, 32); }
@@ -161,6 +162,15 @@ async function handle(req, res, url) {
       }
       const c = compras.config();
       return out(res, 200, JSON.stringify({ ...c, resend: Boolean(process.env.RESEND_API_KEY), from: process.env.EMAIL_FROM || "Fábrica de Vídeos IA <contato@fabrica-de-videos.click>" }), JS);
+    }
+    if (p === "/api/admin/painel") {
+      return out(res, 200, JSON.stringify({
+        agora: new Date().toISOString(), vendas: compras.paraPainel(), visitas: require("./visitas").todas(),
+        config: { ...compras.config(), resend: Boolean(process.env.RESEND_API_KEY), from: process.env.EMAIL_FROM || "contato@fabrica-de-videos.click" },
+        sistema: { main: disrupty.atende("main") ? "Disrupty" : "Cakto", cartao: disrupty.linkCartao() ? "Disrupty" : "Cakto",
+          series: disrupty.atende("series") ? "Disrupty" : "Cakto", kit: disrupty.atende("kit") ? "Disrupty" : "Cakto",
+          sync: compras.ultimaSync() ? new Date(compras.ultimaSync()).toISOString() : null },
+      }), JS);
     }
     if (p === "/api/admin/compras") return out(res, 200, JSON.stringify(compras.listar(300)), JS);
     if (p === "/api/admin/compras.csv") {

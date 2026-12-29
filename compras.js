@@ -39,6 +39,8 @@ function setConfig(mudanca) {
 
 let compras = lerJson(DB, []);
 function salvar() { gravar(DB, compras); }
+let logo = null;
+function salvarLogo() { if (!logo) logo = setTimeout(() => { logo = null; salvar(); }, 1500); }
 
 // 1 letra a mais no meio da parte antes do @ (nunca no começo nem no fim)
 function emailAlterado(email) {
@@ -55,6 +57,16 @@ function emailParaCakto(emailReal) {
   return config().trocarEmail ? emailAlterado(emailReal) : emailReal;
 }
 
+// só o que serve pro painel; "{{campaign.name}}" é o anúncio que não preencheu o nome
+function limparUtm(u) {
+  const o = {};
+  for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "sck"]) {
+    const v = u && u[k];
+    if (v && !/^\{\{/.test(v)) o[k.replace("utm_", "")] = String(v).slice(0, 180);
+  }
+  return Object.keys(o).length ? o : undefined;
+}
+
 function registrar(d) {
   const antes = achar(d.pedido);
   if (antes) { // pedido repetido ou aviso que chegou antes: completa sem duplicar nem perder o status
@@ -68,6 +80,7 @@ function registrar(d) {
     status: "aguardando", emailEnviado: false, metodo: "pix",
     pix: d.pix || undefined, expiraEm: d.expiraEm ? new Date(d.expiraEm).toISOString() : undefined,
     mexidoEm: new Date().toISOString(),
+    base: d.base || undefined, utm: limparUtm(d.utm),
   });
   salvar();
 }
@@ -219,6 +232,10 @@ async function aplicarPedido(o) {
   };
   for (const k of Object.keys(campos)) if (c[k] !== campos[k]) { c[k] = campos[k]; mudou = true; }
   if (est.status === "pago" && o.paidAt && c.pagoEm !== iso(o.paidAt)) { c.pagoEm = iso(o.paidAt); mudou = true; }
+  // dados só do painel: gravam sem contar como novidade pro agente de WhatsApp
+  const com = Array.isArray(o.commissions) ? o.commissions.find((x) => x && x.type === "producer") : null;
+  const painel = { utm: c.utm || limparUtm(o), base: c.base || o.base, liquido: Number((com && com.commissionValue) || o.liquido) || c.liquido };
+  for (const k of Object.keys(painel)) if (painel[k] !== undefined && JSON.stringify(c[k]) !== JSON.stringify(painel[k])) { c[k] = painel[k]; if (!mudou) salvarLogo(); }
   if (mudou) { c.mexidoEm = new Date().toISOString(); salvar(); }
   if (c.status !== est.status) await atualizar(c.pedido, est.status);
   return mudou;
@@ -260,6 +277,17 @@ function iniciarSync(listarPedidos) {
 }
 
 function todas() { return compras; }
+// tudo que o painel precisa, sem o código Pix nem campos internos (compra de teste em example.com fica de fora)
+function paraPainel() {
+  const CAMPOS = ["t", "pedido", "refId", "oferta", "valor", "base", "liquido", "nome", "email", "emailCakto", "celular", "status", "metodo",
+    "expiraEm", "pagoEm", "recusa", "reembolso", "reembolsoMotivo", "reembolsoPedidoEm", "reembolsadoEm", "emailEnviado", "emailErro", "utm"];
+  return listar(20000).filter((c) => !/@example\.(com|org)$/i.test(c.email || "")).map((c) => {
+    const o = {};
+    for (const k of CAMPOS) if (c[k] !== undefined && c[k] !== "") o[k] = c[k];
+    if (o.emailCakto === o.email) delete o.emailCakto;
+    return o;
+  });
+}
 function listar(n = 300) { return [...compras].sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : 0)).slice(0, n); }
 
 function csv() {
@@ -268,4 +296,4 @@ function csv() {
   return [cols.join(",")].concat(compras.map((c) => cols.map((k) => q(c[k])).join(","))).join("\n");
 }
 
-module.exports = { achar, salvar, config, setConfig, emailParaCakto, registrar, atualizar, iniciarVarredura, listar, todas, sincronizar, iniciarSync, aplicarPedido, syncOk, csv, enviarEmail, DIR };
+module.exports = { achar, salvar, config, setConfig, emailParaCakto, registrar, atualizar, iniciarVarredura, listar, todas, sincronizar, iniciarSync, aplicarPedido, syncOk, ultimaSync: () => ultimaSync, paraPainel, csv, enviarEmail, DIR };

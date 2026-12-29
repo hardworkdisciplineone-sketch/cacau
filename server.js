@@ -8,6 +8,7 @@ const members = require("./members");
 const compras = require("./compras");
 const ponte = require("./ponte");
 const disrupty = require("./disrupty");
+const visitas = require("./visitas");
 
 const ROOT = path.join(__dirname, "public");
 const PORT = Number(process.env.PORT || 8080);
@@ -193,6 +194,7 @@ const server = http.createServer(async (req, res) => {
       return res.end();
     }
     const url = new URL(req.url, "http://localhost");
+    visitas.contar(req, url.pathname);
     if (await ponte.handle(req, res, url, getOrder)) return;
     if (await members.handle(req, res, url)) return;
 
@@ -274,7 +276,8 @@ const server = http.createServer(async (req, res) => {
         try {
           compras.registrar({ pedido: result.data.id, refId: result.data.refId, oferta: upsell || "main",
             valor: Number(result.data.amount || 0), nome, email, emailCakto, celular: phone,
-            pix: qrCode, expiraEm: parseExpiration(pix.expirationDate) });
+            pix: qrCode, expiraEm: parseExpiration(pix.expirationDate),
+            base: result.data.base, utm: upsell ? undefined : utm });
         } catch (e) { console.error("registro_fail", e.message); }
         const qrImage = await QRCode.toDataURL(qrCode, { margin: 1, width: 280, errorCorrectionLevel: "M" });
         return json(res, 200, {

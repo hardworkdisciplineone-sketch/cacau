@@ -59,7 +59,7 @@ async function criarPix({ oferta, nome, email, phone, cpf, utm }) {
   if (!s || !s.id || !pix.key) return { status: 502, data: { erro: "resposta sem pix" } };
   return {
     status: 201,
-    data: { id: PREFIXO + s.id, refId: String(s.id), status: "waiting_payment", amount: Number(s.totalAmount || s.amount) / 100,
+    data: { id: PREFIXO + s.id, refId: String(s.id), status: "waiting_payment", amount: Number(s.totalAmount || s.amount) / 100, base: item.preco,
       pix: { qrCode: pix.key, expirationDate: pix.expiresAt } },
   };
 }
@@ -84,7 +84,8 @@ async function getOrder(id) {
     status: 200,
     data: {
       id: PREFIXO + d.id, refId: String(d.id), status: STATUS[d.status] || "waiting_payment",
-      amount: Number(d.totalAmount || d.amount || 0) / 100, createdAt: d.date,
+      amount: Number(d.totalAmount || d.amount || 0) / 100,
+      base: Number(d.amount || 0) / 100 || undefined, liquido: Number(d.netAmount || 0) / 100 || undefined, createdAt: d.date,
       paymentMethod: String(d.paymentMethod || "").toLowerCase(), produtoId: Number(d.productId || (d.product && d.product.id) || 0),
       customer: { name: d.customerName, email: d.customerEmail, phone: d.customerPhone },
     },

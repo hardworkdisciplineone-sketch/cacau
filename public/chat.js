@@ -57,7 +57,7 @@
       a: "Você fala com a gente pelo e-mail suporte@maquinapreguica3d.click ou pela área de membros. A ajuda vai até você postar o seu primeiro vídeo. (Eu sou um assistente automático, então pra casos específicos o e-mail é o melhor caminho.)" },
     { id: "comprar", q: "",
       k: ["quero comprar", "vou comprar", "quero entrar", "quero", "onde compro", "comprar", "link", "inscrever", "entrar no curso", "bora"],
-      a: "Boa! É só tocar no botão abaixo. Pagamento único de " + PRECO + ", Pix ou cartão, e o acesso chega na hora.", cta: true },
+      a: "Boa! É só tocar no botão abaixo. Pagamento único de " + PRECO + " no Pix, e o acesso chega na hora.", cta: true },
     { id: "oi", q: "",
       k: ["oi", "ola", "bom dia", "boa tarde", "boa noite", "e ai", "eae", "opa", "hey", "hello"],
       a: "Oi! 👋 Escolha uma pergunta abaixo ou escreva a sua. Eu respondo na hora." },
