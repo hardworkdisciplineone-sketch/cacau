@@ -106,7 +106,7 @@ label.rot span{font-weight:600;color:var(--mut);font-size:12px}
     <div class="ou">ou</div>
     <a class="outra" id="cartao" href="https://pay.cakto.com.br/9kug2nw" target="_blank" rel="noopener">
       Quero pagar de outra forma
-      <small>Abre o checkout seguro da Cakto em outra aba, com seus dados. Lá você escolhe cartão ou outra forma disponível.</small>
+      <small>Abre o checkout seguro em outra aba, com seus dados. Lá você escolhe cartão ou outra forma disponível.</small>
     </a>
   </div>
 
@@ -139,11 +139,12 @@ label.rot span{font-weight:600;color:var(--mut);font-size:12px}
     
   </section>
 
-  <p class="seguro">Pagamento processado pela Cakto. Compra segura, com 7 dias de garantia.</p>
+  <p class="seguro">Compra segura, com 7 dias de garantia.</p>
 </main>
 
+<script src="/pagamento.js"></script>
 <script>
-const OFFER = "9kug2nw";
+const CARTAO = window.FV_CARTAO || "https://pay.cakto.com.br/9kug2nw";
 const form = document.getElementById("form");
 const aviso = document.getElementById("aviso");
 const formbox = document.getElementById("formbox");
@@ -196,7 +197,7 @@ document.getElementById("cpf").addEventListener("input", (e) => { e.target.value
 
 function cardLink() {
   const d = dados();
-  const u = new URL("https://pay.cakto.com.br/" + OFFER);
+  const u = new URL(CARTAO);
   const params = utm();
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   if (d.nome) u.searchParams.set("name", d.nome);

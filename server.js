@@ -7,6 +7,7 @@ const QRCode = require("qrcode");
 const members = require("./members");
 const compras = require("./compras");
 const ponte = require("./ponte");
+const disrupty = require("./disrupty");
 
 const ROOT = path.join(__dirname, "public");
 const PORT = Number(process.env.PORT || 8080);
@@ -121,6 +122,7 @@ function parseExpiration(value) {
 }
 
 async function createPix(payload) {
+  if (disrupty.atende(payload.oferta)) return disrupty.criarPix(payload);
   const token = await getToken();
   const idem = payload.chave && String(payload.chave).length <= 255 ? String(payload.chave) : crypto.randomUUID();
   const res = await caktoFetch("https://api.cakto.com.br/public_api/payments/", {
@@ -149,6 +151,7 @@ async function createPix(payload) {
 }
 
 async function getOrder(id) {
+  if (disrupty.ehPedido(id)) return disrupty.getOrder(id);
   const token = await getToken();
   const res = await caktoFetch(`https://api.cakto.com.br/public_api/orders/${encodeURIComponent(id)}/`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -193,6 +196,23 @@ const server = http.createServer(async (req, res) => {
     if (await ponte.handle(req, res, url, getOrder)) return;
     if (await members.handle(req, res, url)) return;
 
+    if (req.method === "POST" && url.pathname === "/api/disrupty/webhook") {
+      let raw = "";
+      try { raw = await readBody(req); } catch { return; }
+      json(res, 200, { ok: true });
+      let aviso = {};
+      try { aviso = JSON.parse(raw) || {}; } catch {}
+      // o aviso não vem assinado: serve só de campainha, os dados saem da consulta com a nossa chave
+      if (aviso.type === "TRANSACTION" && /^\d{1,15}$/.test(String(aviso.id)) && disrupty.chaves()) avisar(disrupty.PREFIXO + aviso.id);
+      return;
+    }
+
+    // qual checkout de cartão usar (muda junto com as variáveis, sem mexer na página)
+    if (req.method === "GET" && url.pathname === "/pagamento.js") {
+      return send(res, 200, "window.FV_CARTAO=" + JSON.stringify(disrupty.linkCartao()).replace(/</g, "\\u003c") + ";",
+        { "Content-Type": MIME[".js"], "Cache-Control": "no-store" });
+    }
+
     if (req.method === "POST" && url.pathname === "/api/checkout") {
       let raw;
       try {
@@ -222,7 +242,7 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
-      // upsells: oferta própria na Cakto, sem UTM (não entra nas campanhas, o CPA fica só no produto principal)
+      // upsells: oferta própria, sem UTM (não entra nas campanhas, o CPA fica só no produto principal)
       const UPSELLS = { series: process.env.CAKTO_UPSELL_SERIES || "z527kyc", kit: process.env.CAKTO_UPSELL_KIT || "38orsoy" };
       const upsell = UPSELLS[String(body.oferta || "")] ? String(body.oferta) : "";
 
@@ -230,6 +250,7 @@ const server = http.createServer(async (req, res) => {
 
       try {
         const result = await createPix({
+          oferta: upsell || "main",
           offerId: upsell ? UPSELLS[upsell] : undefined,
           nome,
           email: emailCakto,
@@ -248,7 +269,7 @@ const server = http.createServer(async (req, res) => {
         const qrCode = pix.qrCode;
         if (!qrCode) {
           console.error("pix_missing", JSON.stringify(result.data).slice(0, 500));
-          return json(res, 502, { erro: "A Cakto não devolveu o código Pix. Tenta de novo." });
+          return json(res, 502, { erro: "Não veio o código Pix. Tenta de novo." });
         }
         try {
           compras.registrar({ pedido: result.data.id, refId: result.data.refId, oferta: upsell || "main",
@@ -273,6 +294,8 @@ const server = http.createServer(async (req, res) => {
 
     const statusMatch = url.pathname.match(/^\/api\/checkout\/([A-Za-z0-9_-]+)$/);
     if (req.method === "GET" && statusMatch) {
+      // número da Disrupty é sequencial: só responde pedido que saiu daqui
+      if (disrupty.ehPedido(statusMatch[1]) && !compras.achar(statusMatch[1])) return json(res, 404, { status: "falhou" });
       try {
         const result = await getOrder(statusMatch[1]);
         if (result.status === 404) return json(res, 404, { status: "falhou" });
@@ -345,9 +368,39 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// relê uma venda da Disrupty e grava o estado (Pix, cartão, recusa, reembolso)
+async function atualizarDisrupty(pedido) {
+  const r = await disrupty.getOrder(pedido);
+  if (r.status !== 200) throw new Error("venda http " + r.status);
+  const c = compras.achar(pedido);
+  const oferta = c ? c.oferta : await disrupty.ofertaDaVenda(r.data.produtoId);
+  if (oferta) await compras.aplicarPedido({ ...r.data, oferta });
+}
+const naFila = new Set();
+function avisar(pedido) {
+  if (naFila.has(pedido) || naFila.size >= 200) return;
+  naFila.add(pedido);
+  // espera o nosso checkout registrar primeiro (o aviso pode chegar antes da resposta do Pix)
+  setTimeout(() => {
+    naFila.delete(pedido);
+    atualizarDisrupty(pedido).catch((e) => console.error("disrupty_aviso_fail", e.message));
+  }, 5000).unref();
+}
+// aviso perdido não é reenviado: de hora em hora confere pagos de 15 dias (reembolso) e abertos de 2 dias
+setInterval(async () => {
+  if (!disrupty.chaves()) return;
+  const idade = (c) => Date.now() - Date.parse(c.t);
+  const alvo = compras.todas().filter((c) => disrupty.ehPedido(c.pedido) && c.reembolso !== "feito" &&
+    ((c.status === "pago" && idade(c) < 15 * 86400000) || (c.status === "aguardando" && idade(c) < 2 * 86400000)));
+  for (const c of alvo) {
+    try { await atualizarDisrupty(c.pedido); } catch (e) { console.error("disrupty_sync_fail", e.message); }
+  }
+}, 60 * 60 * 1000).unref();
+
 compras.iniciarVarredura(getOrder, mapStatus);
 compras.iniciarSync(listarPedidos);
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log("listening", PORT);
+  console.log("pix_por", ["main", "series", "kit"].map((o) => o + "=" + (disrupty.atende(o) ? "disrupty" : "cakto")).join(" "), "cartao=" + (disrupty.linkCartao() ? "disrupty" : "cakto"));
 });

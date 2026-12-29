@@ -56,6 +56,11 @@ function emailParaCakto(emailReal) {
 }
 
 function registrar(d) {
+  const antes = achar(d.pedido);
+  if (antes) { // pedido repetido ou aviso que chegou antes: completa sem duplicar nem perder o status
+    Object.assign(antes, { nome: d.nome, email: d.email, emailCakto: d.emailCakto, celular: d.celular, pix: d.pix || antes.pix });
+    return salvar();
+  }
   compras.push({
     t: new Date().toISOString(),
     pedido: d.pedido, refId: d.refId || "", oferta: d.oferta || "main", valor: d.valor,
@@ -89,7 +94,7 @@ function htmlEmail(c) {
 <a href="${p.link}" style="display:block;text-align:center;background:#16a34a;color:#fff;text-decoration:none;font-weight:bold;font-size:17px;padding:15px;border-radius:12px">Acessar agora</a>
 <p style="font-size:14px;line-height:1.5;color:#444;margin:20px 0 0">Dúvidas, suporte ou reembolso (garantia de 7 dias): chama no WhatsApp <a href="${SUPORTE_LINK}" style="color:#16a34a;font-weight:bold">${SUPORTE}</a> ou responda este e-mail.</p>
 </div>
-<p style="font-size:12px;color:#888;text-align:center;margin:14px 0 0">Pagamento processado pela Cakto.</p>
+<p style="font-size:12px;color:#888;text-align:center;margin:14px 0 0">Pagamento processado pela ${/^dsp_/.test(c.pedido) ? "Disrupty" : "Cakto"}.</p>
 </div></body></html>`;
 }
 
@@ -172,6 +177,7 @@ const CONTESTADO = ["chargedback", "chargeback", "prechargeback", "in_protest", 
 
 function iso(v) { const ms = Date.parse(v || ""); return Number.isFinite(ms) ? new Date(ms).toISOString() : undefined; }
 function ofertaDe(o) {
+  if (o && o.oferta) return o.oferta; // Disrupty já vem identificada
   return OFERTAS[o && o.offer && o.offer.id] || (o && o.product && o.product.id === PRODUTO_MAIN ? "main" : "");
 }
 // estado do pedido na Cakto -> { status, reembolso }
@@ -198,7 +204,7 @@ async function aplicarPedido(o) {
     c = {
       t: iso(o.createdAt) || new Date().toISOString(), pedido: o.id, refId: o.refId || "", oferta, valor: Number(o.amount || 0),
       nome: String(cli.name || ""), email: String(cli.email || ""), emailCakto: String(cli.email || ""),
-      celular: String(cli.phone || "").replace(/\D/g, ""), status: "aguardando", emailEnviado: false, origem: "cakto",
+      celular: String(cli.phone || "").replace(/\D/g, ""), status: "aguardando", emailEnviado: false, origem: o.oferta ? "disrupty" : "cakto",
     };
     compras.push(c);
     mudou = true;
@@ -209,7 +215,7 @@ async function aplicarPedido(o) {
     reembolso: est.reembolso,
     reembolsoMotivo: est.reembolso ? (String(o.refund_reason || "").trim().slice(0, 500) || undefined) : undefined,
     reembolsoPedidoEm: est.reembolso ? iso(o.refundRequestedAt) : undefined,
-    reembolsadoEm: iso(o.refundedAt),
+    reembolsadoEm: iso(o.refundedAt) || (o.oferta && est.reembolso === "feito" ? c.reembolsadoEm || new Date().toISOString() : undefined),
   };
   for (const k of Object.keys(campos)) if (c[k] !== campos[k]) { c[k] = campos[k]; mudou = true; }
   if (est.status === "pago" && o.paidAt && c.pagoEm !== iso(o.paidAt)) { c.pagoEm = iso(o.paidAt); mudou = true; }
@@ -262,4 +268,4 @@ function csv() {
   return [cols.join(",")].concat(compras.map((c) => cols.map((k) => q(c[k])).join(","))).join("\n");
 }
 
-module.exports = { salvar, config, setConfig, emailParaCakto, registrar, atualizar, iniciarVarredura, listar, todas, sincronizar, iniciarSync, aplicarPedido, syncOk, csv, enviarEmail, DIR };
+module.exports = { achar, salvar, config, setConfig, emailParaCakto, registrar, atualizar, iniciarVarredura, listar, todas, sincronizar, iniciarSync, aplicarPedido, syncOk, csv, enviarEmail, DIR };

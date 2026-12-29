@@ -33,8 +33,8 @@
   </form>
 
   <section class="m-card" id="cfg">
-    <h2>E-mail da Cakto</h2>
-    <p><b>Desligado:</b> a Cakto recebe o e-mail original do cliente.<br><b>Ligado:</b> a Cakto recebe o e-mail com 1 letra a mais e a confirmação da compra sai por nós (Resend) pro e-mail real. Vale pro Pix do nosso checkout (principal e upsells).</p>
+    <h2>E-mail que vai pra plataforma</h2>
+    <p><b>Desligado:</b> a plataforma (Cakto ou Disrupty) recebe o e-mail original do cliente.<br><b>Ligado:</b> a plataforma (Cakto ou Disrupty) recebe o e-mail com 1 letra a mais e a confirmação da compra sai por nós (Resend) pro e-mail real. Vale pro Pix do nosso checkout (principal e upsells).</p>
     <button class="m-btn" type="button" id="tg">Carregando…</button>
     <p class="m-aviso" id="cfgst" aria-live="polite"></p>
   </section>
@@ -119,7 +119,7 @@ async function carregar() {
       const troc = c.emailCakto && c.emailCakto !== c.email;
       const em = !troc ? "" : c.emailEnviado === true ? " · ✉️ confirmação enviada" : c.status === "pago" ? ' · <span class="m-err">✉️ não enviado' + (c.emailErro ? " (" + escH(c.emailErro) + ")" : "") + '</span> <a href="#" data-re="' + escH(c.pedido) + '">reenviar</a>' : "";
       return '<div style="padding:9px 0;border-bottom:1px solid rgba(127,127,127,.2)"><b>' + escH(c.nome) + "</b> · " + (c.reembolso ? ({ pedido: "↩️ reembolso pedido", feito: "↩️ reembolsado", contestacao: "⚠️ contestado" })[c.reembolso] : c.status === "pago" ? "✅ pago" : escH(c.status)) + (c.metodo && c.metodo !== "pix" ? " · cartão" : "") + (c.reembolsoMotivo ? ' · <i>' + escH(c.reembolsoMotivo) + "</i>" : "") + " · " + escH(c.oferta) + " · R$ " + Number(c.valor || 0).toFixed(2).replace(".", ",") +
-        "<br>" + escH(c.email) + (troc ? ' <span style="opacity:.6">(Cakto: ' + escH(c.emailCakto) + ")</span>" : "") + em +
+        "<br>" + escH(c.email) + (troc ? ' <span style="opacity:.6">(plataforma: ' + escH(c.emailCakto) + ")</span>" : "") + em +
         '<br><span style="opacity:.6">' + new Date(c.t).toLocaleString("pt-BR") + " · " + escH(c.celular) + "</span></div>";
     }).join("") || "<p>Nenhuma compra registrada ainda.</p>";
   } catch {}
