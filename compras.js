@@ -80,7 +80,7 @@ function registrar(d) {
     status: "aguardando", emailEnviado: false, metodo: "pix",
     pix: d.pix || undefined, expiraEm: d.expiraEm ? new Date(d.expiraEm).toISOString() : undefined,
     mexidoEm: new Date().toISOString(),
-    base: d.base || undefined, utm: limparUtm(d.utm),
+    base: d.base || undefined, utm: limparUtm(d.utm), meta: d.meta,
   });
   salvar();
 }
@@ -141,6 +141,7 @@ async function atualizar(pedido, status) {
   c.mexidoEm = new Date().toISOString();
   if (status === "pago") c.pagoEm = c.pagoEm || new Date().toISOString();
   salvar();
+  if (status === "pago") require("./meta").compra(c, salvar);
   // confirmação própria só quando a Cakto recebeu o e-mail trocado
   if (status === "pago" && !c.emailEnviado && c.emailCakto !== c.email) {
     c.emailEnviado = "enviando";

@@ -394,7 +394,7 @@ function ajustes() {
   $("tg").setAttribute("aria-checked", String(Boolean(c.trocarEmail)));
   $("tg-q").textContent = c.alteradoEm ? "Última mudança em " + quando(Date.parse(c.alteradoEm)) + "." : "";
   const atraso = !s.sync || Date.now() - Date.parse(s.sync) > 15 * 6e4;
-  $("sis").innerHTML = [["Pix do produto principal", s.main], ["Upsell 20 Séries", s.series], ["Upsell Kit Perfil", s.kit], ["Vendas da Cakto", s.sync ? (atraso ? "Atrasada, lida " : "Em dia, lida ") + ha(Date.parse(s.sync)) : "Ainda não leu"], ["E-mail (Resend)", c.resend ? "Conectado, sai de " + c.from.replace(/^.*<|>$/g, "") : "Sem chave no Railway"]]
+  $("sis").innerHTML = [["Pix do produto principal", s.main], ["Upsell 20 Séries", s.series], ["Upsell Kit Perfil", s.kit], ["Vendas da Cakto", s.sync ? (atraso ? "Atrasada, lida " : "Em dia, lida ") + ha(Date.parse(s.sync)) : "Ainda não leu"], ["Compra pro Meta", s.meta ? "Site e servidor" : "Só pelo site, falta o token"], ["E-mail (Resend)", c.resend ? "Conectado, sai de " + c.from.replace(/^.*<|>$/g, "") : "Sem chave no Railway"]]
     .map(([a, b]) => "<tr><td>" + a + '</td><td class="num" style="white-space:normal"><b>' + esc(b) + "</b></td></tr>").join("");
 }
 

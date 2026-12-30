@@ -307,7 +307,8 @@ async function gerarPix() {
     const r = await fetch("/api/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...d, chave, fingerprint, utm: utm() }),
+      body: JSON.stringify({ ...d, chave, fingerprint, utm: utm(),
+        fb: window.fcAttribution ? { fbp: fcAttribution.fbp(), fbc: fcAttribution.fbc() } : {} }),
     });
     const j = await r.json().catch(() => ({}));
     if (r.status === 422 && j.erros) {
@@ -329,6 +330,7 @@ async function gerarPix() {
       : "Valor: " + brl;
     expiraEm = j.expiraEm;
     setView("pix");
+    if (window.fvPix) window.fvPix(j.pedido);
     startTimers(j.pedido);
     try { localStorage.setItem("fv_dados", JSON.stringify(d)); } catch {}
   } catch {

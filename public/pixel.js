@@ -1,4 +1,4 @@
-/* Pixel do Meta: visita, início de checkout e compra do produto principal.
+/* Pixel do Meta: visita, início de checkout, Pix gerado e compra paga do produto principal.
    Upsell não entra aqui (o custo por compra é calculado só pelo produto principal).
    trackSingle: manda só pra este pixel, sem duplicar no que estiver no Tag Manager. */
 (function () {
@@ -16,9 +16,11 @@
   if (/^\/checkout\/?$/.test(location.pathname)) w.fbq("trackSingle", ID, "InitiateCheckout", item);
 
   /* uma vez por pedido, mesmo se a pessoa recarregar a página */
-  w.fvCompra = function (pedido) {
-    var k = "fv_px_" + pedido;
+  function uma(evento, id) {
+    var k = "fv_px_" + id;
     try { if (localStorage.getItem(k)) return; localStorage.setItem(k, "1"); } catch (e) {}
-    w.fbq("trackSingle", ID, "Purchase", item, { eventID: String(pedido) });
-  };
+    w.fbq("trackSingle", ID, evento, item, { eventID: id });
+  }
+  w.fvPix = function (pedido) { uma("AddPaymentInfo", "pix_" + pedido); };
+  w.fvCompra = function (pedido) { uma("Purchase", String(pedido)); };
 })();

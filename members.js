@@ -169,7 +169,7 @@ async function handle(req, res, url) {
         config: { ...compras.config(), resend: Boolean(process.env.RESEND_API_KEY), from: process.env.EMAIL_FROM || "contato@fabrica-de-videos.click" },
         sistema: { main: disrupty.atende("main") ? "Disrupty" : "Cakto", cartao: disrupty.linkCartao() ? "Disrupty" : "Cakto",
           series: disrupty.atende("series") ? "Disrupty" : "Cakto", kit: disrupty.atende("kit") ? "Disrupty" : "Cakto",
-          sync: compras.ultimaSync() ? new Date(compras.ultimaSync()).toISOString() : null },
+          meta: require("./meta").ligado(), sync: compras.ultimaSync() ? new Date(compras.ultimaSync()).toISOString() : null },
       }), JS);
     }
     if (p === "/api/admin/compras") return out(res, 200, JSON.stringify(compras.listar(300)), JS);

@@ -9,6 +9,7 @@ const compras = require("./compras");
 const ponte = require("./ponte");
 const disrupty = require("./disrupty");
 const visitas = require("./visitas");
+const meta = require("./meta");
 
 const ROOT = path.join(__dirname, "public");
 const PORT = Number(process.env.PORT || 8080);
@@ -277,7 +278,7 @@ const server = http.createServer(async (req, res) => {
           compras.registrar({ pedido: result.data.id, refId: result.data.refId, oferta: upsell || "main",
             valor: Number(result.data.amount || 0), nome, email, emailCakto, celular: phone,
             pix: qrCode, expiraEm: parseExpiration(pix.expirationDate),
-            base: result.data.base, utm: upsell ? undefined : utm });
+            base: result.data.base, utm: upsell ? undefined : utm, meta: upsell ? undefined : meta.origem(req, body.fb) });
         } catch (e) { console.error("registro_fail", e.message); }
         const qrImage = await QRCode.toDataURL(qrCode, { margin: 1, width: 280, errorCorrectionLevel: "M" });
         return json(res, 200, {
@@ -402,6 +403,7 @@ setInterval(async () => {
 
 compras.iniciarVarredura(getOrder, mapStatus);
 compras.iniciarSync(listarPedidos);
+meta.iniciar(compras.todas, compras.salvar);
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log("listening", PORT);
